@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?465c164c";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?465c164c";
-import {modeName} from "./data.js?465c164c";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?465c164c"), match: () => import("./match.js?465c164c"), player: () => import("./player.js?465c164c"), lists: () => import("./lists.js?465c164c"), text: () => import("./text.js?465c164c"), nick: () => import("./nick.js?465c164c")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?2529f66f";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?2529f66f";
+import {modeName} from "./data.js?2529f66f";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?2529f66f"), match: () => import("./match.js?2529f66f"), player: () => import("./player.js?2529f66f"), lists: () => import("./lists.js?2529f66f"), text: () => import("./text.js?2529f66f"), nick: () => import("./nick.js?2529f66f")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -66,7 +66,7 @@ addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch
 function asked() {
   const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
   if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
-  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
+  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
 }
 
 // ---------- friends ----------
