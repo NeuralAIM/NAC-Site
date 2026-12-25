@@ -1,8 +1,8 @@
 // The rating of everybody and the list of all matches.
-import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?e2f6899e";
-import {table, who, rank} from "./table.js?e2f6899e";
-import {st} from "./api.js?e2f6899e";
-import {need, modesOn, modeName} from "./data.js?e2f6899e";
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?688b72b9";
+import {table, who, rank} from "./table.js?688b72b9";
+import {st} from "./api.js?688b72b9";
+import {need, modesOn, modeName} from "./data.js?688b72b9";
 let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {};      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
 const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": "Назад", disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", `${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": "Дальше", disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
 export function view([name], again) {
@@ -22,5 +22,5 @@ function best(d, again) {
 const side = (l, m, i) => h("span", {class: "sd " + (m.won === i + 1 ? "w" : ""), title: l.join(", ")}, l[0] || "", l.length > 1 ? h("small", ` и ещё ${l.length - 1}`) : null);
 function played(d, names) {
   if (!d.matches.length) return [empty("Матчей пока нет")];
-  return [table([names ? {s: "Режим", v: m => modeName(m.mode)} : null, {s: "Команда 1", c: "t1", v: m => side(m.names?.[0] || [], m, 0)}, {s: "Счёт", c: "sco", v: m => h("span", h("b", {class: m.won === 1 ? "w" : ""}, m.score[0]), " : ", h("b", {class: m.won === 2 ? "w" : ""}, m.score[1]))}, {s: "Команда 2", v: m => side(m.names?.[1] || [], m, 1)}, {s: "Когда", c: "dim", v: m => when(m.t)}, {s: "", v: m => m.cheater ? h("span.badge.bad", "был читер") : m.marked ? h("span.badge.sus", {title: "Так считает нейросеть, она может ошибаться"}, "с читом") : h("span")}].filter(Boolean), d.matches, {key: "matches", first: "Карта", cls: () => "open", who: m => h("a.mp", {href: "#/match/" + m.id}, pic(m.map), h("b", mapName(m.map)))})];
+  return [table([names ? {s: "Режим", v: m => modeName(m.mode)} : null, {s: "Команда 1", c: "t1", v: m => side(m.names?.[0] || [], m, 0)}, {s: "Счёт", c: "sco", v: m => h("span", h("b", {class: m.won === 1 ? "w" : ""}, m.score[0]), " : ", h("b", {class: m.won === 2 ? "w" : ""}, m.score[1]))}, {s: "Команда 2", v: m => side(m.names?.[1] || [], m, 1)}, {s: "Когда", c: "dim", v: m => when(m.t)}, {s: "", v: m => m.phase === "void" ? h("span.badge.bad", {title: "Матч остановлен из-за читера"}, "отменён") : m.cheater ? h("span.badge.bad", "был читер") : m.marked ? h("span.badge.sus", {title: "Так считает нейросеть, она может ошибаться"}, "с читом") : h("span")}].filter(Boolean), d.matches, {key: "matches", first: "Карта", cls: () => "open", who: m => h("a.mp", {href: "#/match/" + m.id}, pic(m.map), h("b", mapName(m.map)))})];
 }

@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?e2f6899e";
-import {st, act, login, passed, store} from "./api.js?e2f6899e";
-import {friends, since, left} from "./app.js?e2f6899e";
-import {modes, modesOn, modeOf, modeName} from "./data.js?e2f6899e";
-import {line, teamHead, report} from "./match.js?e2f6899e";
-import {lately} from "./table.js?e2f6899e";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?688b72b9";
+import {st, act, login, passed, store} from "./api.js?688b72b9";
+import {friends, since, left} from "./app.js?688b72b9";
+import {modes, modesOn, modeOf, modeName} from "./data.js?688b72b9";
+import {line, teamHead, report} from "./match.js?688b72b9";
+import {lately} from "./table.js?688b72b9";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -41,7 +41,7 @@ function notes(S, P, why, chief) {
   if (P.note) o.push(["undo", P.note]); if (P.who.length > 1 && chief) o.push(["friends", many(P.who.length, "человек", "человека", "человек") + " в группе", h("button.btn.min", {type: "button", onclick: () => act("party/leave")}, "Выйти из группы")]);
   return o.length ? h("ul.notes", {"data-k": "notes", role: "status"}, o.map(([i, t, b]) => h("li", icon(i), h("span", t), b))) : h("div", {"data-k": "nonotes", hidden: true});
 }
-const last = S => S.last ? h("a.last", {"data-k": "last", href: S.last.phase === "done" ? "#/match/" + S.last.id : null}, icon(S.last.phase === "done" ? "flag" : "undo"), h("span", h("b", S.last.phase === "done" ? "Матч окончен" : "Матч отменён"), S.last.phase !== "done" && S.last.note && !/перезапуск/.test(S.last.note) ? h("small", S.last.note) : null), S.last.phase === "done" ? icon("right") : null) : null;
+const last = S => S.last ? h("a.last", {"data-k": "last", href: S.last.phase === "done" || S.last.phase === "void" ? "#/match/" + S.last.id : null}, icon(S.last.phase === "done" ? "flag" : "undo"), h("span", h("b", S.last.phase === "done" ? "Матч окончен" : "Матч отменён"), S.last.phase !== "done" && S.last.note && !/перезапуск/.test(S.last.note) ? h("small", S.last.note) : null), S.last.phase === "done" || S.last.phase === "void" ? icon("right") : null) : null;
 const running = () => { const l = (st.info?.live || []).slice(0, 4); return l.length ? h("section.nowon", {"data-k": "live"}, h("h2", "Идут сейчас"), l.map(m => h("a", {href: "#/match/" + m.id}, pic(m.map), h("span", h("b", mapName(m.map)), modes().length > 1 && m.mode ? h("small", modeName(m.mode)) : null), h("b.sc", m.score.join(":"))))) : null; };
 const me = (S, M) => { const m = S.me.modes?.[M.id] || S.me; return h("section.meline", {"data-k": "me"}, h("a", {href: "#/me"}, level(m, "big"), h("span", h("b.big", m.cal ? "Калибровка" : m.rating), h("small", m.cal ? `${m.cal[0]} из ${m.cal[1]} матчей` : many(m.games, "матч", "матча", "матчей") + `, побед ${Math.round(100 * m.wins / Math.max(1, m.games))}%`)), S.five?.length ? h("span.five", {role: "img", "aria-label": "Последние матчи"}, [...S.five].reverse().map(w => h("i", {class: w ? "w" : "l"}))) : null)); };
 

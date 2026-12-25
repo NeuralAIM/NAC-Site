@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?e2f6899e";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?e2f6899e";
-import {modeName} from "./data.js?e2f6899e";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?e2f6899e"), match: () => import("./match.js?e2f6899e"), player: () => import("./player.js?e2f6899e"), lists: () => import("./lists.js?e2f6899e"), text: () => import("./text.js?e2f6899e"), nick: () => import("./nick.js?e2f6899e")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?688b72b9";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?688b72b9";
+import {modeName} from "./data.js?688b72b9";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?688b72b9"), match: () => import("./match.js?688b72b9"), player: () => import("./player.js?688b72b9"), lists: () => import("./lists.js?688b72b9"), text: () => import("./text.js?688b72b9"), nick: () => import("./nick.js?688b72b9")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -49,7 +49,7 @@ function lead() {
 
 // a match that has ended shows its results at once; who is on another page gets a line that leads there
 function ended() {
-  const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done") return false;
+  const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done" && S.last.phase !== "void") return false;
   if (path[0] === "room") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || path[1] !== String(id)) over = path[0] === "play" ? null : id; return false;
 }
 
