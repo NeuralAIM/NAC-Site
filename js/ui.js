@@ -1,4 +1,5 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
+import {st} from "./api.js?00191cc9";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
@@ -50,7 +51,8 @@ const TONES = [["#3a2a20", "#ff8a45"], ["#22303b", "#8fb7d9"], ["#2f2f33", "#d8d
 const hash = s => { let x = 2166136261; for (const c of String(s)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return () => ((x = Math.imul(x ^ x >>> 15, 2246822519) ^ Math.imul(x ^ x >>> 13, 3266489917)) >>> 0) / 4294967296; };
 function drawn(id) { const r = hash(id), [a, b] = TONES[Math.floor(r() * TONES.length)], turn = Math.floor(r() * 4) * 90, k = Math.floor(r() * 4), x = 10 + r() * 6; return h("svg", {class: "ava", viewBox: "0 0 40 40", "aria-hidden": "true"}, h("rect", {width: 40, height: 40, fill: a}), h("g", {fill: b, transform: `rotate(${turn} 20 20)`}, k === 0 ? [h("path", {d: `M0 40V${22 + x / 3}L40 ${x}V40z`}), h("circle", {cx: 12, cy: 12, r: 5})] : k === 1 ? [h("circle", {cx: x, cy: 20, r: 12}), h("rect", {x: x + 14, y: 6, width: 4, height: 28})] : k === 2 ? [h("path", {d: `M0 0H${x + 8}L0 ${x + 14}z`}), h("path", {d: `M40 40H${32 - x}L40 ${26 - x}z`, opacity: .6})] : [h("rect", {x: 0, y: 26, width: 40, height: 5}), h("circle", {cx: 8 + x, cy: 18, r: 8}), h("rect", {x: 0, y: 34, width: 40, height: 2, opacity: .6})])); }
 // the player has the program NAC running: a small shield beside the name
-export const trust = p => p.trust && !p.banned && !p.reason ? h("i.trust", {title: "Доверие выше: играет с программой NAC", role: "img", "aria-label": "Доверие выше"}, icon("shield")) : null;
+// only while playing without the program is allowed: when everybody has to have it, the sign says nothing
+export const trust = p => st.info?.must === false && p.trust && !p.banned && !p.reason ? h("i.trust", {title: "Доверие выше: играет с программой NAC", role: "img", "aria-label": "Доверие выше"}, icon("shield")) : null;
 export const ava = (p, c = "") => p.avatar ? h("img", {class: "ava " + c, src: p.avatar, alt: "", loading: "lazy", referrerpolicy: "no-referrer", width: 64, height: 64, onerror: e => { e.target.onerror = null; e.target.replaceWith(ava({id: p.id}, c)); }}) : (e => { if (c) e.setAttribute("class", "ava " + c); return e; })(drawn(p.id));
 
 // ---------- words ----------
