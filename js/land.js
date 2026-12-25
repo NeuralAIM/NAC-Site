@@ -46,7 +46,7 @@ function tick() {
 
 // ---------- words that stand beside people ----------
 const spots = new Map(), SURE = [1, 3, 2, 6, 1, 4, 2, 8, 3, 97]; let head = null, chase = {a: 0, b: 1};
-const cross = h("i.cross"), ring = h("i.kick"), WORDS = {jump: () => ["Рывок на 18° за 0,03 секунды", "hot"], came: () => ["Вышел из-за стены, сервер его прислал", "small"], me1: () => ["Вы", "small"], cheat: () => ["Читер", "small"], prey: () => ["Ваш напарник", "small"], you: () => ["Вы", "small"], youb: () => ["Вы", "small"], star: () => ["С читом: 97 %", "hot"]};
+const cross = h("i.cross"), ring = h("i.kick"), WORDS = {jump: () => ["Подозрительный момент", "hot"], came: () => ["Вышел из-за стены, сервер его прислал", "small"], me1: () => ["Вы", "small"], cheat: () => ["Читер", "small"], prey: () => ["Ваш напарник", "small"], you: () => ["Вы", "small"], youb: () => ["Вы", "small"], star: () => ["С читом: 97 %", "hot"]};
 function labels(near, tags, key, split) {
   const seen = new Set(), w = $('#sky').clientWidth, v = $("#sky").clientHeight; let aim = false, kick = false; $("#round").style.setProperty("--split", split.toFixed(3));
   for (const t of tags) {
@@ -79,7 +79,7 @@ let eyesOn = null; function eyes(x) { if (x === eyesOn) return; eyesOn = x; W?.e
 // the speed of his aim over time: the peaks no hand makes
 function reel() {
   chase = W.chase; const m = Math.max(...chase.v), d = chase.v.map((v, i) => `${i ? "L" : "M"}${((i + .5) / chase.v.length * 1000).toFixed(1)} ${(58 - 54 * (v / m) ** .8).toFixed(1)}`).join(""), T = t => (t - chase.a) / (chase.b - chase.a) * 100; head = h("i.now");
-  $("#reel").append(h("span", "Скорость прицела"), h("div", h("svg", {viewBox: "0 0 1000 60", preserveAspectRatio: "none"}, h("path", {d})), chase.hits.map(t => h("i.jump", {style: {"--t": T(t) + "%"}})), head), h("small", "Пример: рывок добавлен в запись честного игрока")); W.eyes(eyesOn);
+  $("#reel").append(h("span", "Скорость прицела"), h("div", h("svg", {viewBox: "0 0 1000 60", preserveAspectRatio: "none"}, h("path", {d})), chase.hits.map(t => h("i.jump", {style: {"--t": T(t) + "%"}})), head), h("small", "Пример: момент добавлен в запись честного игрока")); W.eyes(eyesOn);
 }
 
 function trust() { const draw = v => { W?.trust(v); kids($("#trust"), [choice("Античит на компьютере", [[false, "Без него"], [true, "С ним"]], v, draw), h("p.meter", {"data-on": v ? "1" : "0", role: "status"}, h("span", "Доверие"), h("i"), h("i"), h("i"), h("b", v ? "выше" : "обычное"))]); }; draw(false); }
