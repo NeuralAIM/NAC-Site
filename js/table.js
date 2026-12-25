@@ -1,5 +1,5 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, levelOf, trust, num, sign, GUN} from "./ui.js?f13fac99";
+import {h, icon, ava, level, levelOf, trust, num, sign, GUN} from "./ui.js?7369ed65";
 const sorts = new Map();      // table -> [column, direction]
 
 // cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
@@ -16,7 +16,7 @@ const change = (p, gap = "") => typeof p.delta === "number" ? h("span", {class: 
 export const rank = {s: "Ранг", t: "Уровень и рейтинг игрока", c: "rank", f: p => p.cal ? p.after : p.rating, v: p => h("span", p.cal ? p.after ? [level(levelOf(p.after)), h("b", {title: "Рейтинг после калибровки"}, p.after), h("small.dim", "новый")] : [level(p), h("small.dim", "калибровка " + p.cal.join("/"))] : [level(p), h("b", p.rating), change(p)], p.back ? h("small.delta.up", {title: "Вернули за матч с читером"}, "+" + p.back) : null)};
 
 // what the network thinks of the player in this match. check: "wait" the recording is still being read, "done", "none" there will be nothing
-export const cheat = (check, came) => ({s: "Чит", t: "Насколько нейросеть уверена, что игрок был с читом", c: "cheat", f: p => p.pct, v: p => { return typeof p.pct === "number" ? h("span", {class: (p.marked ? "on" : "") + (came ? " came" : "")}, h("b", p.pct + "%"), p.marked ? h("small", "С читом") : null) : check === "wait" ? h("span.thinks", {role: "img", "aria-label": "Анализируем"}) : check === "done" ? h("small.dim", {title: "Оценки за этот матч нет"}, "мало данных") : "–"; }});
+export const cheat = (check, came) => ({s: "Чит", t: "Оценка нейросети: насколько похоже на игру с читом. Она может ошибаться", c: "cheat", f: p => p.pct, v: p => { return typeof p.pct === "number" ? h("span", {class: (p.marked ? "on" : "") + (came ? " came" : "")}, h("b", p.pct + "%"), p.marked ? h("small", "С читом") : null) : check === "wait" ? h("span.thinks", {role: "img", "aria-label": "Анализируем"}) : check === "done" ? h("small.dim", {title: "Оценки за этот матч нет"}, "мало данных") : "–"; }});
 export const mark = x => x?.rounds ? h("span", {class: "mark1 " + (x.form < .85 ? "low" : x.form >= 1.15 ? "high" : ""), style: {"--v": Math.max(.04, Math.min(1, x.form / 2))}}, num(x.form)) : "–";
 const part = (a, b) => b ? Math.round(100 * a / b) : null, pc = x => x === null || x === undefined ? "–" : x + "%", two = x => x === null || x === undefined ? "–" : num(x), ratio = (a, b) => a / Math.max(1, b);
 const score = {s: "Рейтинг", t: "Оценка игры в этом матче, 1,00 это средняя", c: "mk", f: p => p.x.rounds ? p.x.form : null, v: p => mark(p.x)};

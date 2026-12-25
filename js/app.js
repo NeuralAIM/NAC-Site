@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?f13fac99";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?f13fac99";
-import {modeName} from "./data.js?f13fac99";
-const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?f13fac99"), match: () => import("./match.js?f13fac99"), player: () => import("./player.js?f13fac99"), lists: () => import("./lists.js?f13fac99"), text: () => import("./text.js?f13fac99"), nick: () => import("./nick.js?f13fac99")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?7369ed65";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?7369ed65";
+import {modeName} from "./data.js?7369ed65";
+const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?7369ed65"), match: () => import("./match.js?7369ed65"), player: () => import("./player.js?7369ed65"), lists: () => import("./lists.js?7369ed65"), text: () => import("./text.js?7369ed65"), nick: () => import("./nick.js?7369ed65")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let over = null, was = null;      // the match that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -54,7 +54,7 @@ addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch
 function asked() {
   const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
   if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
-  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Вы приняли. Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
+  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
 }
 
 // ---------- friends ----------
@@ -68,6 +68,5 @@ function side() {
     S.asks.length ? h("section", {"data-k": "asks"}, h("h3", "Хотят дружить"), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
     on.length ? h("section", {"data-k": "on"}, h("h3", `На сайте, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "свободен", inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
     off.length ? h("section", {"data-k": "off"}, h("h3", "Не на сайте"), off.map(p => man(p, null))) : null,
-    S.friends.length ? null : h("p.none", "Найдите игрока по имени или пришлите ему ссылку на группу."),
     h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
 }

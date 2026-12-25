@@ -1,6 +1,6 @@
 // The login: how the others see a player. Asked once, after the first login through Steam; changed later in the profile.
-import {h, dialog, many, toast} from "./ui.js?f13fac99";
-import {st, api, poll} from "./api.js?f13fac99";
+import {h, dialog, many, toast} from "./ui.js?7369ed65";
+import {st, api, poll} from "./api.js?7369ed65";
 const HINT = "От 3 до 16 символов: буквы, цифры, _ - .";
 function form(d, done, ...more) {      // d: the answer of api/login
   let timer, last = 0; const note = h("p.note", {id: "nick-note", role: "status"}, HINT), say = (t, c = "") => { note.textContent = t; note.className = "note " + c; go.disabled = c === "bad"; }, value = () => input.value.trim().normalize("NFC");
@@ -14,10 +14,10 @@ function form(d, done, ...more) {      // d: the answer of api/login
 let shown = null, whose = "", busy = false;
 export function view(path, again) {
   const id = st.S.me.id; if (shown && whose === id) return ["Логин", shown];
-  if (!busy) { busy = true; const gone = async () => { await poll(true); shown = null; again(); }; api("login").then(d => { whose = id; shown = h("section.nick", {"data-k": "nick", "data-keep": ""}, h("h1", "Придумайте логин"), h("p.sub", "Так вас будут видеть другие игроки"), form(d, gone, h("button.btn.big.quiet", {type: "button", onclick: async () => { try { await api("login/skip", {}); await gone(); } catch (e) { toast(e.message, true); } }}, "Оставить имя из Steam"))); }, () => { }).then(() => { busy = false; if (shown) again(); }); }
+  if (!busy) { busy = true; const gone = async () => { await poll(true); shown = null; again(); }; api("login").then(d => { whose = id; shown = h("section.nick", {"data-k": "nick", "data-keep": ""}, h("h1", "Придумайте логин"), form(d, gone, h("button.btn.big.quiet", {type: "button", onclick: async () => { try { await api("login/skip", {}); await gone(); } catch (e) { toast(e.message, true); } }}, "Оставить имя из Steam"))); }, () => { }).then(() => { busy = false; if (shown) again(); }); }
   return ["Логин", h("div.wait", {"data-k": "wait"})];
 }
 export async function change(done) {
   let d; try { d = await api("login"); } catch (e) { return toast(e.message, true); } const days = Math.ceil(d.left / 86400); if (d.left) return toast(`Логин можно менять раз в 30 дней. Следующий раз через ${many(days, "день", "дня", "дней")}`);
-  dialog("nick", d.login ? "Сменить логин" : "Придумайте логин", close => [h("h2", d.login ? "Сменить логин" : "Придумайте логин"), h("p.sub", "Так вас видят другие игроки. Менять можно раз в 30 дней."), form(d, async () => { await poll(true); close(); toast("Логин изменён"); done(); }, h("button.btn.big.quiet", {type: "button", onclick: close}, "Отмена"))]);
+  dialog("nick", d.login ? "Сменить логин" : "Придумайте логин", close => [h("h2", d.login ? "Сменить логин" : "Придумайте логин"), h("p.sub", "Менять можно раз в 30 дней"), form(d, async () => { await poll(true); close(); toast("Логин изменён"); done(); }, h("button.btn.big.quiet", {type: "button", onclick: close}, "Отмена"))]);
 }
