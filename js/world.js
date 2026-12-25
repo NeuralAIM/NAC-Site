@@ -1,5 +1,6 @@
 // The world behind the first page: one round on Mirage, seen by the honest player who holds the place A and is left alone against two. Drawn by the engine of our match viewer (scene.js, people.js). The camera is in his eyes; it leaves him only to show something and comes back.
 // Files are made by tools/site_assets: a/round.bin (the recording of the round, stage.py: the jump of the aim is staged), a/mirage.bin (the map), a/people.bin (people, weapons, movements), a/asks.bin (what needs the walls, counted beforehand).
+import {unpacked} from "./files.js";
 import {fog} from "./smoke.js";
 import {Scene} from "./scene.js";
 import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js";
@@ -19,7 +20,7 @@ void main(){ vec2 q = gl_FragCoord.xy / px; vec3 c = texelFetch(C, ivec2(gl_Frag
 export async function world(canvas, {small, still, ready, moved}) {
   const gl = canvas.getContext("webgl2", {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance"}); if (!gl) return null;
   const ink = canvas.nextElementSibling, pen = ink.getContext("2d"), melt = document.createElement("canvas"); melt.id = "melt"; ink.before(melt); let raf = 0, on = true, post = null; try { Scene.high = !small; Scene.init(gl); const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, FULL], [gl.FRAGMENT_SHADER, POST]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); post = {p, u: Object.fromEntries(["C", "px", "dim", "day", "frost", "flash", "edge"].map(n => [n, gl.getUniformLocation(p, n)])), a: gl.createVertexArray()}; } catch (e) { console.warn(e); return null; }
-  const gz = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); }), TY = {uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array};
+  const gz = unpacked, TY = {uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array};
   const pack = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), A = {}; for (const [k, [t, s, o]] of Object.entries(h.arrays)) A[k] = {shape: s, d: new TY[t](b, 4 + n + o, s.reduce((x, y) => x * y, 1))}; return [h, A]; };
   const [H, A] = await gz("a/round.bin").then(pack);
 

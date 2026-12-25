@@ -1,4 +1,5 @@
 // The scene of the viewer of the panel (analyzer/nac/static/scene.js), cut down to what the first page needs and with a few things of its own: a shifted picture, a person who falls apart into cubes, a map that builds itself. The map as it looks in the game with the light of the game (tools_ext/mapview, file NMV2) or only its solid walls (tools_ext/mapgeo), people and weapons (people.js), smoke, fire, shots. Units and axes are those of the game (z up).
+import {unpacked} from "./files.js";
 export const Scene = (() => {
   let lutTex, gl, P = {}, cam = null, walls = null, view = null, man = null, grid = null, sky = null, fxTex, fxBuf, fxVao, bonesTex, shTex, shFbo, white, triVao, high = true, drawn = 0, tris = 0;
   let SH = 2048; const D2R = Math.PI / 180, SR = 900, HALF = .5, ROWS = 64, BW = 384;
@@ -75,7 +76,7 @@ float f=pow(1.-max(dot(N,V),0.),3.); r+=rim.rgb*rim.a*(f*.36+.007); if(close<.5)
   function buffers(v, i) { const vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, i, gl.STATIC_DRAW); return f => { const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, vb); for (let i = 0; i < 5; i++) gl.enableVertexAttribArray(i); f(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindVertexArray(null); return a; }; }
   // files of tools/site_assets/look.py: gzip; numbers lie by columns, each as the difference to the row before, low bytes before high ones
   const rows16 = (b, at, n, m, o = new Uint16Array(n * m), k = 0) => { const s = new Uint8Array(b, at, n * m * 2), h = n * m; for (let c = 0, i = 0; c < m; c++) for (let r = 0, v = 0, q = k + c; r < n; r++, i++, q += m) o[q] = v = v + s[i] + (s[h + i] << 8); return o; };
-  const open = async (url, magic) => { const r = await fetch(url); if (!r.ok) return null; const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), d = new DataView(b); if (d.getUint32(0, true) !== magic) { console.warn("old file " + url); return null; } const L = d.getUint32(4, true); return [b, JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, L))), 8 + L]; };
+  const open = async (url, magic) => { const b = await unpacked(url), d = new DataView(b); if (d.getUint32(0, true) !== magic) { console.warn("old file " + url); return null; } const L = d.getUint32(4, true); return [b, JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, L))), 8 + L]; };
   // the map as it looks: parts by material and place; pictures arrive while the walls are already shown
   async function loadView(url, ready) {
     const file = await open(url, 0x32564d4e); if (!file) return false; const [b, h, at] = file, p0 = at + h.blobs.img[0], vao = buffers(rows16(b, at + h.blobs.v[0], h.n, 10), rows16(b, at + h.blobs.i[0], h.t * 3, 1));

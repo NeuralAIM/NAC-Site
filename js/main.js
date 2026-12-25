@@ -1,6 +1,7 @@
 // Which page is shown: #/ first page, #/play, #/match/12, #/player/7656.., #/top, #/matches, #/rules, #/start, #/party/CODE
 import {st, back, info, poll, onState} from "./api.js";
 import {land, enter} from "./land.js";
+import "./bar.js";
 const root = document.documentElement; let app = null, first = true;
 async function route() {
   const path = location.hash.replace(/^#\/?/, "").split("?")[0].split("/").map(decodeURIComponent), name = path[0]; if (location.hash && !location.hash.startsWith("#/") && !first) return; first = false;

@@ -1,6 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
 import {h, kids, choice, icon, steamIcon} from "./ui.js";
 import {login, st} from "./api.js";
+import {file, progress} from "./files.js";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -14,12 +15,12 @@ export function enter() { for (const b of document.querySelectorAll(".enter")) {
 
 const list = (e, l) => $(e).append(...l.map(([i, t]) => h("li", icon(i), h("span", t))));
 function build() {
-  built = true; list("#plus", [["hidden", "Туман войны"], ["shield", "Античит на компьютере не обязателен"], ["os", "Любая ОС"], ["ban", "Видно, кто был с читом"]]); list("#open", [["shield", "Без драйвера в ядре"], ["hidden", "Не видит экран, файлы и переписку"], ["os", "Занимает 8 МБ, в игру не вмешивается"], ["code", "Открытый исходный код"]]);
+  built = true; list("#plus", [["hidden", "Туман войны"], ["shield", "Античит на компьютере не обязателен"], ["os", "Любая ОС"], ["ban", "Видно, кто был с читом"]]); list("#open", [["shield", "Без драйвера в ядре"], ["hidden", "Не видит экран, файлы и переписку"], ["os", "Весит полмегабайта, в игру не вмешивается"], ["code", "Открытый исходный код"]]);
   document.querySelectorAll("[data-jump]").forEach(a => a.onclick = e => { e.preventDefault(); glide($(a.getAttribute("href"))); });
   slider(); $("#tags").append(cross, ring); eyes(false); trust(); addEventListener("scroll", scroll, {passive: true}); addEventListener("resize", () => { measure(); scroll(); }); new ResizeObserver(() => { measure(); scroll(); }).observe($("#main"));
   // with the keyboard: a button of a stop that is not reached yet brings the page there
   $("#main").addEventListener("focusin", e => { const k = keys.find(k => k.e.contains(e.target)); if (k && k.stage && (scrollY < k.a - 4 || scrollY > k.b + 4) && e.target.matches(":focus-visible")) scrollTo({top: k.a + 2}); });
-  const flat = () => $("#land").classList.add("flat"), go = () => import("./world.js").then(m => m.world($("#world"), {small, still, ready: () => $("#sky").classList.add("on"), moved: labels})).then(w => { W = w; if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); }).catch(e => { console.warn(e); flat(); });
+  const flat = () => $("#land").classList.add("flat"), go = () => { for (const n of ["mirage", "people"]) file(`a/${n}${small ? "_s" : ""}.bin`); file("a/round.bin"); file("a/asks.bin"); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on"); return import("./world.js").then(m => m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels})).then(w => { W = w; if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); }).catch(e => { console.warn(e); flat(); }); };
   if (navigator.connection?.saveData) flat(); else (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, {timeout: 1200});
 }
 const glide = s => { const k = keys.find(k => k.e === s); scrollTo({top: k ? k.a + 2 : s.offsetTop, behavior: still ? "auto" : "smooth"}); };
