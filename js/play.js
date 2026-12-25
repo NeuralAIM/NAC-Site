@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?00191cc9";
-import {st, act, login, passed, store} from "./api.js?00191cc9";
-import {friends, since, left} from "./app.js?00191cc9";
-import {modes, modesOn, modeOf, modeName} from "./data.js?00191cc9";
-import {line, teamHead, report} from "./match.js?00191cc9";
-import {lately} from "./table.js?00191cc9";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?9095c18c";
+import {st, act, login, passed, store} from "./api.js?9095c18c";
+import {friends, since, left} from "./app.js?9095c18c";
+import {modes, modesOn, modeOf, modeName} from "./data.js?9095c18c";
+import {line, teamHead, report} from "./match.js?9095c18c";
+import {lately} from "./table.js?9095c18c";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -17,14 +17,14 @@ function maps(list, o = {}) { return h("div", {class: "maps " + (o.c || ""), "da
 
 export function view(path, again) {
   if (!st.token) return guest(again);
-  const S = st.S; if (!S) return ["Играть", st.off ? empty("Площадка не отвечает") : h("div.wait")]; const r = S.room; if (r && r.phase !== "accept") return room(S, r, again); if (S.me.ban) return banned(S.me.ban, S.me.id);
+  const S = st.S; if (!S) return ["Играть", st.off ? empty("Площадка не отвечает") : h("div.wait")]; const r = S.room; const busy = r && r.phase !== "accept"; if (busy && path[0] === "room") return room(S, r, again); if (S.me.ban) return banned(S.me.ban, S.me.id);
   const P = S.party, on = modesOn(), t = since(), chief = P.who[0].id === S.me.id; let M = modeOf(t !== null || !chief ? P.mode : on.some(m => m.id === mode) ? mode : on[0]?.id); const over = P.who.length > M.size, why = over ? (M.size === 1 ? "В этом режиме играют поодиночке" : `В этом режиме в группе может быть до ${M.size} человек`) : S.why;
   const pick = v => { mode = v; store.set("nac_mode", v); again(); }, seat = i => { const p = P.who[i]; if (!p) return h("button.seat.free", {type: "button", "data-k": "free" + i, onclick: () => friends(true)}, icon("plus"), h("span", "Позвать")); const ok = P.ok[i], q = p.id === S.me.id && S.me.modes?.[M.id] || p; return h("div", {class: "seat" + (ok ? "" : " no"), "data-k": p.id}, ava(p), h("div", h("b", p.name, trust(p)), h("small", q.cal ? calib(q.cal) : q.rating)), level(q), chief && i && t === null ? h("button.btn.quiet.sq.min", {type: "button", "aria-label": "Убрать из группы: " + p.name, onclick: () => act("party/kick", {v: p.id})}, icon("x")) : null); };
   return ["Играть",
     h("div.stagep", {"data-k": "stage", class: t !== null ? "seeking" : ""}, maps(M.maps, {c: "pool"}),
       h("div.lead", h("div", on.length > 1 && t === null && chief ? choice("Режим", on.map(m => [m.id, m.name || modeName(m.id)]), M.id, pick, "modes") : null, h("h1", t !== null ? "Ищем матч" : M.name || modeName(M.id)), rule(M), crowd())),
       h("div.dock", h("div.seats", {class: "n" + Math.max(M.size, P.who.length)}, Array.from({length: Math.max(M.size, P.who.length)}, (_, i) => seat(i)), M.size === 1 && P.who.length === 1 ? [h("i.vs", {"aria-hidden": "true"}), h("div.seat.any", h("span.ava.q", "?"), h("div", h("b", "Соперник")))] : null),
-        t !== null ? h("button.btn.play.stop", {type: "button", "data-k": "go", onclick: () => act("queue/leave")}, h("span", "Остановить поиск"), h("b", clock(t))) : chief && lacks() && !st.info?.demo && !S.fine ? h("a.btn.go.play", {"data-k": "need", href: "#/start"}, "Запустите NAC") : chief ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: !!why, onclick: () => act("queue/join?mode=" + M.id)}, "Найти матч") : h("div.follow", {"data-k": "go"}, h("p", "Поиск начинает ", h("b", P.who[0].name)), h("button.btn", {type: "button", onclick: () => act("party/leave")}, "Выйти из группы")))),
+        t !== null ? h("button.btn.play.stop", {type: "button", "data-k": "go", onclick: () => act("queue/leave")}, h("span", "Остановить поиск"), h("b", clock(t))) : busy ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: true}, "Вы в матче") : chief && lacks() && !st.info?.demo && !S.fine ? h("a.btn.go.play", {"data-k": "need", href: "#/start"}, "Запустите NAC") : chief ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: !!why, onclick: () => act("queue/join?mode=" + M.id)}, "Найти матч") : h("div.follow", {"data-k": "go"}, h("p", "Поиск начинает ", h("b", P.who[0].name)), h("button.btn", {type: "button", onclick: () => act("party/leave")}, "Выйти из группы")))),
     notes(S, P, lacks() && why === S.why && /NAC/.test(why) ? "" : why, chief), lacks() ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", "Для игры на наших серверах нужен NAC Client")), h("div.acts", program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), "Скачать") : null, h("a.btn", {href: "#/start"}, "Как подключить"))) : null,
     h("div.under", {"data-k": "under"}, last(S), S.client?.link && !S.client.must && !S.me.trust ? h("a.last", {"data-k": "raise", href: "#/start"}, icon("shield"), h("span", h("b", "Повысить доверие")), icon("right")) : null, running(), me(S, M))];
 }

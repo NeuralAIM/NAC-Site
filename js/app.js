@@ -1,16 +1,22 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?00191cc9";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?00191cc9";
-import {modeName} from "./data.js?00191cc9";
-const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?00191cc9"), match: () => import("./match.js?00191cc9"), player: () => import("./player.js?00191cc9"), lists: () => import("./lists.js?00191cc9"), text: () => import("./text.js?00191cc9"), nick: () => import("./nick.js?00191cc9")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?9095c18c";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?9095c18c";
+import {modeName} from "./data.js?9095c18c";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?9095c18c"), match: () => import("./match.js?9095c18c"), player: () => import("./player.js?9095c18c"), lists: () => import("./lists.js?9095c18c"), text: () => import("./text.js?9095c18c"), nick: () => import("./nick.js?9095c18c")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
-let over = null, was = null;      // the match that has just ended; the one that was on
+let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
 const $ = q => root.querySelector(q);
 
 export function show(p) {
   if (!root) build(); on = true; if (p[0] === "party") { join(p[1]); return; } path = PAGES[p[0]] ? p : ["play"]; drawer = false; draw(); const m = $("#page"); if (document.activeElement && document.activeElement !== document.body && !m.contains(document.activeElement)) m.focus({preventScroll: true});
-  if (!st.info) info().then(draw); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || st.S?.me.ban?.left || since() !== null)) draw(); }, 500);
+  if (!st.info) info().then(draw); fresh(); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || st.S?.me.ban?.left || since() !== null)) draw(); }, 500);
+}
+// a page that has been open for long is an old one: when he goes to another page, a newer site is loaded
+let looked = Date.now(); const stamp = s => /js\/main\.js\?(\w+)/.exec(s)?.[1];
+async function fresh() {
+  const mine = stamp(document.querySelector('script[src*="js/main.js"]')?.src || ""); if (!mine || Date.now() - looked < 60000) return; looked = Date.now();
+  try { const r = await fetch(location.pathname, {cache: "no-store"}), now = r.ok && stamp(await r.text()); if (now && now !== mine && st.S?.room?.phase !== "accept" && !document.querySelector("dialog[open]")) location.reload(); } catch { }
 }
 export function leave() { on = false; clearInterval(ticking); clearInterval(asking); }
 async function join(code) {      // a link of a party: first the login, then in
@@ -25,8 +31,8 @@ function build() {
 export function friends(x = true) { drawer = x; draw(); if (x) $("#side input")?.focus({preventScroll: true}); }
 
 export function draw() {
-  if (!root || !on) return; if (ended()) return; const S = st.S, here = path[0], mine = here === "me" || here === "player" && path[1] === S?.me.id, news = S ? S.asks.length + S.invites.length : 0;
-  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": "NAC, на первую страницу"}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === here) ? "page" : null}, icon(i), h("span", t))),
+  if (!root || !on) return; if (ended() || lead()) return; const S = st.S, here = path[0], mine = here === "me" || here === "player" && path[1] === S?.me.id, news = S ? S.asks.length + S.invites.length : 0;
+  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": "NAC, на первую страницу"}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === (here === "room" ? "play" : here)) ? "page" : null}, icon(i), h("span", t))),
     st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", "Друзья"), news ? h("i.dot", {role: "img", "aria-label": `Новых: ${news}`}, news) : null) : null,
     st.token ? h("button.out", {type: "button", "data-k": "out", onclick: logout}, icon("out"), h("span", "Выйти")) : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", "Войти"))]);
   root.classList.toggle("drawer", drawer); root.classList.toggle("guest", !st.token);
@@ -35,15 +41,21 @@ export function draw() {
   side(); now(); asked(); document.title = (S?.room?.phase === "accept" && !S.room.me ? "Матч найден! " : "") + (title ? title + ", NAC" : "NAC");
 }
 
+// his match has a page of its own: he gets there once by himself, afterwards "play" is open to him as always
+function lead() {
+  const r = st.S?.room, on = r && r.phase !== "accept"; if (path[0] === "room" && st.S && !on) { led = null; history.replaceState(null, "", "#/play"); path = ["play"]; return false; }
+  if (!on || path[0] !== "play" || led === r.id) { if (on && path[0] === "room") led = r.id; return false; } led = r.id; location.hash = "#/room"; return true;
+}
+
 // a match that has ended shows its results at once; who is on another page gets a line that leads there
 function ended() {
   const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done") return false;
-  if (path[0] === "play") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || path[1] !== String(id)) over = id; return false;
+  if (path[0] === "room") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || path[1] !== String(id)) over = path[0] === "play" ? null : id; return false;
 }
 
 // ---------- what goes on while another page is open ----------
 function now() {
-  const r = st.S?.room, t = since(), there = path[0] === "play"; kids($("#now"), [st.off ? h("p.off", {"data-k": "off", role: "status"}, "Нет связи с площадкой. Пробуем снова") : null, over && !r ? h("a.go-on", {"data-k": "over", href: "#/match/" + over, onclick: () => { over = null; }}, icon("flag"), h("span", "Матч окончен, посмотреть итоги"), icon("right")) : null, there || !(r && r.phase !== "accept" || t !== null) ? null : h("a.go-on", {"data-k": "on", href: "#/play"}, h("i.live"), r ? h("span", {veto: "Идёт выбор карты", start: "Сервер готовится", live: `Ваш матч, ${r.score.join(":")}`}[r.phase] || "Ваш матч") : h("span", "Ищем матч, " + clock(t)), icon("right"))]);
+  const r = st.S?.room, t = since(), there = path[0] === (r ? "room" : "play"); kids($("#now"), [st.off ? h("p.off", {"data-k": "off", role: "status"}, "Нет связи с площадкой. Пробуем снова") : null, over && !r ? h("a.go-on", {"data-k": "over", href: "#/match/" + over, onclick: () => { over = null; }}, icon("flag"), h("span", "Матч окончен, посмотреть итоги"), icon("right")) : null, there || !(r && r.phase !== "accept" || t !== null) ? null : h("a.go-on", {"data-k": "on", href: r ? "#/room" : "#/play"}, h("i.live"), r ? h("span", {veto: "Идёт выбор карты", start: "Сервер готовится", live: `Ваш матч, ${r.score.join(":")}`}[r.phase] || "Ваш матч") : h("span", "Ищем матч, " + clock(t)), icon("right"))]);
 }
 
 // ---------- the match is found ----------
