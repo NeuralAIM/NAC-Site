@@ -1,7 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
-import {h, kids, choice, icon, steamIcon} from "./ui.js?736b51d4";
-import {login, st} from "./api.js?736b51d4";
-import {file, progress} from "./files.js?736b51d4";
+import {h, kids, choice, icon, steamIcon} from "./ui.js?5c0019f7";
+import {login, st} from "./api.js?5c0019f7";
+import {file, progress} from "./files.js?5c0019f7";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -23,7 +23,7 @@ function build() {
   // The files start at once, the words are painted next, and only then the picture opens: to start the graphics alone can take the browser a third of a second
   const flat = () => $("#land").classList.add("flat"), painted = new Promise(f => { requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 400); }), go = async () => {
     const e = small ? "_s.bin" : ".bin"; file("a/mirage1" + e); file("a/round.bin"); file("a/asks.bin"); file("a/crew" + e, "a/mirage1" + e); file("a/mirage2" + e, "a/crew" + e); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on");
-    try { const m = await import("./world.js?736b51d4"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
+    try { const m = await import("./world.js?5c0019f7"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
   if (navigator.connection?.saveData) flat(); else go();
 }
 const css = (e, n, v) => { const o = e.was ||= {}; if (o[n] !== v) { o[n] = v; e.style.setProperty(n, v); } }, say = (e, t) => { if (e.textContent !== t) e.textContent = t; };

@@ -1,5 +1,5 @@
 // The service behind the site (hub/app.py): login, the state that every page shares, requests.
-import {toast} from "./ui.js?736b51d4";
+import {toast} from "./ui.js?5c0019f7";
 const API = window.NAC_API, store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } }}, hold = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { } }};
 export {store, hold};
 export const st = {S: null, info: null, token: store.get("nac"), off: false, at: 0};      // at: when S came, so that clocks run between two answers
@@ -23,7 +23,7 @@ const rest = ms => new Promise(f => { const t = setTimeout(f, ms); wake = () => 
 async function run() {
   if (runs) return; runs = true; let bad = 0;
   while (st.token) {
-    const busy = st.S?.room || st.S?.party?.since != null, held = first || !document.hidden || busy, t = performance.now(), d = await ask(held ? 40 : 0); bad = d ? 0 : bad + 1;
+    const busy = st.S?.room || st.S?.party?.since != null, held = first || !document.hidden || busy, t = performance.now(), d = await ask(held ? 120 : 0); bad = d ? 0 : bad + 1;
     if (!d) await rest(Math.min(15000, 1500 * bad)); else if (d.every) await rest(d.every * 1000); else if (!held) await rest(20000); else if (d.same && performance.now() - t < 1500) await rest(busy ? 1500 : 4000);
   }
   runs = false;
