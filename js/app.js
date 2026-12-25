@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?9c2f15a8";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?9c2f15a8";
-import {modeName} from "./data.js?9c2f15a8";
-const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?9c2f15a8"), match: () => import("./match.js?9c2f15a8"), player: () => import("./player.js?9c2f15a8"), lists: () => import("./lists.js?9c2f15a8"), text: () => import("./text.js?9c2f15a8"), nick: () => import("./nick.js?9c2f15a8")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?3154bfe6";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?3154bfe6";
+import {modeName} from "./data.js?3154bfe6";
+const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?3154bfe6"), match: () => import("./match.js?3154bfe6"), player: () => import("./player.js?3154bfe6"), lists: () => import("./lists.js?3154bfe6"), text: () => import("./text.js?3154bfe6"), nick: () => import("./nick.js?3154bfe6")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let over = null, was = null;      // the match that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -10,7 +10,7 @@ const $ = q => root.querySelector(q);
 
 export function show(p) {
   if (!root) build(); on = true; if (p[0] === "party") { join(p[1]); return; } path = PAGES[p[0]] ? p : ["play"]; drawer = false; draw(); const m = $("#page"); if (document.activeElement && document.activeElement !== document.body && !m.contains(document.activeElement)) m.focus({preventScroll: true});
-  if (!st.info) info().then(draw); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || since() !== null)) draw(); }, 500);
+  if (!st.info) info().then(draw); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || st.S?.me.ban?.left || since() !== null)) draw(); }, 500);
 }
 export function leave() { on = false; clearInterval(ticking); clearInterval(asking); }
 async function join(code) {      // a link of a party: first the login, then in

@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?9c2f15a8";
-import {st, act, login, passed, store} from "./api.js?9c2f15a8";
-import {friends, since, left} from "./app.js?9c2f15a8";
-import {modes, modesOn, modeOf, modeName} from "./data.js?9c2f15a8";
-import {line, teamHead, report} from "./match.js?9c2f15a8";
-import {lately} from "./table.js?9c2f15a8";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?3154bfe6";
+import {st, act, login, passed, store} from "./api.js?3154bfe6";
+import {friends, since, left} from "./app.js?3154bfe6";
+import {modes, modesOn, modeOf, modeName} from "./data.js?3154bfe6";
+import {line, teamHead, report} from "./match.js?3154bfe6";
+import {lately} from "./table.js?3154bfe6";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -49,7 +49,7 @@ const me = (S, M) => { const m = S.me.modes?.[M.id] || S.me; return h("section.m
 function banned(b, me) {
   const a = b.appeal, again = a?.state === 1 && Date.now() / 1000 >= a.again, form = !a || again;
   return ["Аккаунт заблокирован", h("div.ban", {"data-k": "ban"}, h("header", icon("ban"), h("h1", "Аккаунт заблокирован"), h("p", "Искать матчи и играть на площадке нельзя.")),
-    h("dl", h("div", h("dt", "Причина"), h("dd", b.why)), h("div", h("dt", "Когда"), h("dd", when(b.t))), h("div", h("dt", "Срок"), h("dd", "Бессрочно"))),
+    h("dl", h("div", h("dt", "Причина"), h("dd", b.why)), h("div", h("dt", "Когда"), h("dd", when(b.t))), h("div", h("dt", "Срок"), h("dd", typeof b.left === "number" ? "Ещё " + clock(Math.max(0, b.left - passed())) : "Бессрочно"))),
     b.matches.length ? h("section", h("h2", b.matches.length > 1 ? "Матчи, за которые бан" : "Матч, за который бан"), h("div.why", b.matches.map(m => h("a", {href: "#/match/" + m.id}, pic(m.map), h("span", h("b", mapName(m.map)), h("small", when(m.t))), h("b.sc", m.score.join(":")), icon("right"))))) : null,
     h("section.appeal", h("h2", "Апелляция"), a && !again ? h("div", {class: "said s" + a.state}, h("p.state", icon(a.state ? "x" : "clock"), h("b", a.state ? "Отклонена" : "На рассмотрении"), h("small", when(a.state ? a.done : a.t))), a.state && a.answer ? h("blockquote", a.answer) : null, h("p.mine", h("small", "Вы написали"), a.text), h("p.none", a.state ? `Ещё раз можно написать ${when(a.again).split(",")[0].toLowerCase()}.` : "Ответ появится здесь.")) : null,
       form ? h("form", {onsubmit: async e => { e.preventDefault(); await act("appeal", {text: e.target.elements.text.value}, "Апелляция отправлена"); }}, h("textarea", {name: "text", required: true, minlength: 20, maxlength: 1000, rows: 5, "aria-label": "Текст апелляции", placeholder: "Что было в этих матчах, чем вы управляете прицелом, менялась ли чувствительность"}), h("button.btn.go.big", {type: "submit"}, "Отправить")) : null),

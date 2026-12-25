@@ -1,10 +1,10 @@
 // A player: how strong he is, how it has changed, where and with what he plays best, and every match.
-import {h, icon, ava, trust, level, calib, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?9c2f15a8";
-import {table, mark} from "./table.js?9c2f15a8";
-import {st, act, login} from "./api.js?9c2f15a8";
-import {need, forget, modeName, modes} from "./data.js?9c2f15a8";
-import {report} from "./match.js?9c2f15a8";
-import {change} from "./nick.js?9c2f15a8";
+import {h, icon, ava, trust, level, calib, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?3154bfe6";
+import {table, mark} from "./table.js?3154bfe6";
+import {st, act, login} from "./api.js?3154bfe6";
+import {need, forget, modeName, modes} from "./data.js?3154bfe6";
+import {report} from "./match.js?3154bfe6";
+import {change} from "./nick.js?3154bfe6";
 let who = "", mode = "", map = "", more = 20, soon = 0;
 
 export function view(path, again) {
@@ -13,7 +13,7 @@ export function view(path, again) {
   const p = d.player, t = d.total, L = Object.keys(d.modes || {}).filter(k => d.modes[k].games || k === d.mode), next = LEVELS[p.level], self = id === st.S?.me.id, games = d.games.filter(g => !map || g.map === map), high = Math.max(...d.line, p.rating);
   return [p.name, h("div.player", {"data-k": "p" + id, class: p.reason ? "out" : ""},
     h("header.id", {"data-k": "id"}, ava(p, "big"), h("div", h("h1", p.name, trust(p)),h("p", p.reason ? h("span.badge.bad", icon("ban"), "Заблокирован") : p.cal ? calib(p.cal) : p.place ? `${p.place}-е место в рейтинге` : null)), h("span.grow"), d.blame ? h("button.btn.quiet", {type: "button", onclick: () => report(d.blame, [p], () => { forget(key); again(); })}, icon("flag"), "Пожаловаться") : null, self && st.S?.me.ask !== undefined ? h("button.btn.quiet", {type: "button", onclick: () => change(() => { forget("player/"); again(); })}, icon("person"), "Сменить логин") : null, self || !st.S ? null : friend(d, id, key, again), L.length > 1 ? choice("Режим", L.map(k => [k, modeName(k)]), d.mode, v => { mode = v; map = ""; again(); }) : null),
-    p.reason ? h("section.banned", {"data-k": "ban"}, icon("ban"), h("div", h("h2", p.reason), h("p", `Аккаунт заблокирован ${p.ban_t ? when(p.ban_t).toLowerCase() : ""}`)), self ? h("a.btn", {href: "#/play"}, "Апелляция") : null) : null,
+    p.reason ? h("section.banned", {"data-k": "ban"}, icon("ban"), h("div", h("h2", p.reason), h("p", `Аккаунт заблокирован ${p.ban_u ? "до " + when(p.ban_u).split(", ").pop() : p.ban_t ? when(p.ban_t).toLowerCase() : ""}`)), self ? h("a.btn", {href: "#/play"}, "Апелляция") : null) : null,
     h("section.power", {"data-k": "power"}, h("div.now", level(p, "big"), h("div", h("b", p.cal ? p.cal.join(" из ") : p.rating), h("small", p.cal ? "калибровка" : next ? `до уровня ${p.level + 1} ещё ${next - p.rating}` : "высший уровень"))), d.line.length > 1 ? graph(d.line) : null, d.line.length > 1 ? h("div.peak", h("small", "Лучший"), h("b", high)) : null),
     d.cheat ? sure(d.cheat) : null,
     d.seasons?.length ? h("section.past", {"data-k": "past"}, h("h2", "Прошлые сезоны"), h("ul", d.seasons.map(s => h("li", h("b", seasonName(s.id)), s.rating ? h("span.r", level(s), h("b", s.rating)) : h("span.r.dim", "калибровка не закончена"), h("span", s.place ? `${s.place}-е место` : ""), h("span.dim", many(s.games, "матч", "матча", "матчей") + ", побед " + pct(s.wins, s.games)))))) : null,

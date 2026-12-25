@@ -1,6 +1,6 @@
 // People: the models and movements of the game, driven by the recording of the round (analyzer/nac/static/people.js, watch.js of the viewer). Everything depends only on the tick, so any moment can be shown at once, slowly and backwards.
 // A = arrays of the recording, H = the rest of it; ask(question) = what has to look for walls: falling bodies, places of bullets, shapes of smoke.
-import {Scene} from "./scene.js?9c2f15a8";
+import {Scene} from "./scene.js?3154bfe6";
 let H = null, A = {}, ask = null; const recoil = true, easing = 1; export const play = (h, a, f) => { H = h; A = a; ask = f; };
 const P = () => H.players.length, T4 = t => Math.min(A.pos.shape[1] - 1, Math.max(0, t >> 2)), bit = (p, t, b) => (A.bits.d[p * A.bits.shape[1] + T4(t)] >> b) & 1, alive = (p, t) => bit(p, t, 15), team = (p, t) => A.team.d[p * A.team.shape[1] + T4(t)];
 // The screen shows more pictures than the recording has points (positions every 4 ticks, angles every tick), so everything that moves the camera is a smooth curve between them; it never swings past a point and does not cross jumps and deaths.
