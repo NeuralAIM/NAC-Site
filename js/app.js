@@ -47,8 +47,9 @@ function now() {
 }
 
 // ---------- the match is found ----------
-let ask = null, sound = null, rang = 0; const bell = () => { try { sound = sound || new AudioContext(); const t = sound.currentTime; [[0, 523], [.16, 784], [.32, 1047]].forEach(([d, f]) => { const o = sound.createOscillator(), g = sound.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .5); o.connect(g).connect(sound.destination); o.start(t + d); o.stop(t + d + .55); }); } catch { } };
-addEventListener("pointerdown", () => { try { sound = sound || new AudioContext(); sound.resume(); } catch { } }, {once: true});
+let ask = null, sound = null, tune = null, rang = 0; const speaker = () => { sound = sound || new AudioContext(); tune = tune || fetch("a/found.mp3").then(r => r.arrayBuffer()).then(b => sound.decodeAudioData(b)); tune.catch(() => { tune = null; }); return tune; };      // tools/site_assets/found.py
+const bell = async () => { try { const b = await speaker(), s = sound.createBufferSource(), g = sound.createGain(); g.gain.value = .7; s.buffer = b; s.connect(g).connect(sound.destination); s.start(); } catch { } };
+addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch { } }, {once: true});
 function asked() {
   const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
   if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 5000) { rang = performance.now(); bell(); }

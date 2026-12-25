@@ -11,15 +11,18 @@ const FULL = `#version 300 es
 void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }`,
 // the last step: the evening of the page, a frozen world without colours (only what glows keeps them), a flash
 POST = `#version 300 es
-precision highp float; uniform sampler2D C; uniform vec2 px; uniform float dim, day, frost, flash, edge; out vec4 o;
+precision highp float; uniform sampler2D C; uniform vec2 px; uniform float dim, day, frost, flash, edge, seed, size; out vec4 o;
+float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031 + seed); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+// grain as on film: soft spots of about a point and a half, most in the middle tones, none in the black
+float grain(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x), f.y) * .6 + h2(p + 71.) * .4 - .5; }
 void main(){ vec2 q = gl_FragCoord.xy / px; vec3 c = texelFetch(C, ivec2(gl_FragCoord.xy), 0).rgb; float l = dot(c, vec3(.3, .59, .11));
   vec3 e = pow(max(mix(vec3(l), c, .86), 0.), vec3(1.42)) * mix(vec3(.42, .50, .66), vec3(.98, .84, .70), smoothstep(.12, .85, l)); c = mix(e, c, day) * dim;
   float hot = smoothstep(.16, .42, c.r - max(c.g, c.b * .9)) * smoothstep(.45, .8, c.r); l = dot(c, vec3(.3, .59, .11)); c = mix(c, mix(vec3(l) * vec3(.62, .70, .80), c, max(hot, .10)), frost);
-  vec2 v = q - .5; c *= 1. - edge * smoothstep(.12, .62, dot(v, v) * 1.5); c += flash; o = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255., 1.); }`;
+  vec2 v = q - .5; c *= 1. - edge * smoothstep(.12, .62, dot(v, v) * 1.5); c += flash; l = clamp(dot(c, vec3(.3, .59, .11)), 0., 1.); o = vec4(c + grain(gl_FragCoord.xy / size) * .13 * sqrt(l) * (1. - .62 * l) + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255., 1.); }`;
 
 export async function world(canvas, {small, still, ready, moved}) {
   const gl = canvas.getContext("webgl2", {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance"}); if (!gl) return null;
-  const ink = canvas.nextElementSibling, pen = ink.getContext("2d"), melt = document.createElement("canvas"); melt.id = "melt"; ink.before(melt); let raf = 0, on = true, post = null; try { Scene.high = !small; Scene.init(gl); const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, FULL], [gl.FRAGMENT_SHADER, POST]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); post = {p, u: Object.fromEntries(["C", "px", "dim", "day", "frost", "flash", "edge"].map(n => [n, gl.getUniformLocation(p, n)])), a: gl.createVertexArray()}; } catch (e) { console.warn(e); return null; }
+  const ink = canvas.nextElementSibling, pen = ink.getContext("2d"), melt = document.createElement("canvas"); melt.id = "melt"; ink.before(melt); let raf = 0, on = true, post = null; try { Scene.high = !small; Scene.init(gl); const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, FULL], [gl.FRAGMENT_SHADER, POST]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); post = {p, u: Object.fromEntries(["C", "px", "dim", "day", "frost", "flash", "edge", "seed", "size"].map(n => [n, gl.getUniformLocation(p, n)])), a: gl.createVertexArray()}; } catch (e) { console.warn(e); return null; }
   const gz = unpacked, TY = {uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array};
   const pack = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), A = {}; for (const [k, [t, s, o]] of Object.entries(h.arrays)) A[k] = {shape: s, d: new TY[t](b, 4 + n + o, s.reduce((x, y) => x * y, 1))}; return [h, A]; };
   const [H, A] = await gz("a/round.bin").then(pack);
@@ -57,7 +60,7 @@ export async function world(canvas, {small, still, ready, moved}) {
   // ---------- the scenes: how the time runs in each of them (seconds of the page -> seconds of the round) and where the camera is ----------
   // The whole page is one round: every stop has its piece of it, the pieces follow each other, and between two stops the scroll moves the time. Nothing ever jumps: at the end of a piece the time stands; the first one, which plays by itself at the speed of the game, melts into its own beginning.
   const TIME = {
-    hero: [[0, 10], [5.4, 15.4]], plan: [[0, 30.6], [3, 31.3], [10, 31.95]],
+    hero: [[0, 10], [4, 14]], plan: [[0, 30.6], [3, 31.3], [10, 31.95]],
     eye: [[0, 46], [2.4, 46.74], [3.8, 46.88], [6.6, 46.94], [7.8, 47.2], [9.6, 47.27]],
     hunt: [[0, 47.27], [.9, JUMP - .06], [1.5, JUMP - .008], [2.1, JUMP + .035], [4.9, JUMP + .07], [5.7, HIT - .02], [8, HIT + .04], [8.9, HIT + .07], [10.4, HIT + .1]],
     win: [[0, 47.92], [3, 48.24], [5.6, FELL], [7, FELL + .16], [9, 48.9]],
@@ -90,11 +93,13 @@ export async function world(canvas, {small, still, ready, moved}) {
     if (still) at = goal; else if (film === 2) { if (again) { again = false; U.hero = 0; } else { at = goal; drift = 0; } film = 3; melt.style.transition = "opacity .5s"; melt.style.opacity = 0; setTimeout(() => { film = 0; }, 520); }
     else if (Math.abs(goal - at) > 4.5) film ||= 1; else if (film !== 1) { const n = Math.ceil(dt / .012), h = dt / n; for (let i = 0; i < n; i++) { drift = clamp(drift + ((goal - at) * 49 - 14 * drift) * h, -2.4, 2.4); at += drift * h; } if (Math.abs(goal - at) < 2e-5 && Math.abs(drift) < 1e-3) { at = goal; drift = 0; } }
     const i = Math.min(LAST, Math.floor(at / 2)), m = at - 2 * i, a = ORDER[i], b = ORDER[i + 1]; if (m <= 1 || !b) { leg = [a, a, 0]; if (i) U[a] = Math.min(1, m) * full(a); else if (mine0 === 1 && grow > .5) U[a] += dt; } else { leg = [a, b, m - 1]; if (i) U[a] = full(a); U[b] = 0; } key = leg[leg[2] < .5 ? 0 : 1]; }
+  // a flight gathers speed over its first third and loses it over the last one
+  const ride = x => { const r = .34, f = s => r * (s * s * s - s * s * s * s / 2); return (x < r ? f(x / r) : x > 1 - r ? 1 - r - f((1 - x) / r) : r / 2 + x - r) / (1 - r); };
   // where everything is now
   function turn(dt, ms) {
     const [a, b, k] = leg; if (a === b) { u = still ? still1[a] ?? 0 : within(a); clock = timeOf(a, u); tick = S(clock); road = 0; gaze = first; return place(a, u, first, ms); }
     // out of the eyes of the cheater and into them at the ends of the flights
-    const wa = still ? full(a) : within(a), z = a === "hunt" ? .25 * smooth(first * 4) : 0, y = b === "hunt" ? .25 * smooth(first * 4) : 0, q = clamp((k - z) / (1 - z - y)), e = smooth(k / (z || 1)), g = smooth((1 - k) / (y || 1)); u = key === a ? wa : 0;
+    const wa = still ? full(a) : within(a), z = a === "hunt" ? .25 * smooth(first * 4) : 0, y = b === "hunt" ? .25 * smooth(first * 4) : 0, q = ride(clamp((k - z) / (1 - z - y))), e = smooth(k / (z || 1)), g = smooth((1 - k) / (y || 1)); u = key === a ? wa : 0;
     clock = mix(timeOf(a, wa), timeOf(b, 0), q); tick = S(clock); road = q; gaze = a === "hunt" ? first * (1 - e) : b === "hunt" ? first * (1 - g) : 0; return fly(place(a, wa, z ? first * (1 - e) : 0, ms), place(b, 0, y ? first * (1 - g) : 0, ms), q, RAILS[(a === "hero" ? a + Math.round(wa / RAIL) : a) + (tall ? "|" : ">") + b]); }
 
   // the map comes block by block and the hands of the one whose eyes we have with it (mine0); only when it stands do the others and the crosshair come into it (cast), and only then the recording runs. Who opens the page further down gets the ready scene at once
@@ -115,7 +120,7 @@ export async function world(canvas, {small, still, ready, moved}) {
     mouse[2] += (mouse[0] - mouse[2]) * (1 - Math.exp(-dt * 2)); mouse[3] += (mouse[1] - mouse[3]) * (1 - Math.exp(-dt * 2)); now = turn(dt, time); 
     split = pair(); notes.length = 0; busy = TM && !asked && frames % 30 === 0; if (busy) gl.beginQuery(TM.TIME_ELAPSED_EXT, asked = gl.createQuery()); pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, ink.width, ink.height); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, MS.b); gl.clearColor(.04, .045, .05, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     if (split < .004) paint(now, "nac", glow, [0, 0, CW, CH], 0, dt); else { const [a, b] = halves(split); paint(aside(a, split), "all", glare, a, 0, dt); paint(aside(b, split), "nac", glow, b, 1, dt); }
-    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, CW, CH); gl.useProgram(post.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S0.c); gl.uniform1i(post.u.C, 0); gl.uniform2f(post.u.px, CW, CH); const k = {...now, dim: mix(now.dim, .86, split)}; for (const n of ["dim", "day", "frost", "edge"]) gl.uniform1f(post.u[n], n === "frost" ? k.frost : k[n]); gl.uniform1f(post.u.flash, 0); gl.bindVertexArray(post.a); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, CW, CH); gl.useProgram(post.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, S0.c); gl.uniform1i(post.u.C, 0); gl.uniform2f(post.u.px, CW, CH); const k = {...now, dim: mix(now.dim, .86, split)}; for (const n of ["dim", "day", "frost", "edge"]) gl.uniform1f(post.u[n], n === "frost" ? k.frost : k[n]); gl.uniform1f(post.u.flash, 0); gl.uniform1f(post.u.seed, still ? .37 : Math.floor(time * 24) * .6180339 % 1); gl.uniform1f(post.u.size, Math.max(1, 1.25 * CW / canvas.clientWidth)); gl.bindVertexArray(post.a); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
     moved?.(0, notes, key, split); if (film === 1) { melt.width = CW; melt.height = CH; melt.getContext("2d").drawImage(canvas, 0, 0); melt.style.transition = "none"; melt.style.opacity = 1; melt.offsetWidth; film = 2; } if (!frame.told) { frame.told = true; ready?.(); } if (busy) gl.endQuery(TM.TIME_ELAPSED_EXT);
     if (asked && !busy && gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE)) { const m = gl.getParameter(TM.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(asked, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(asked); asked = null; if (m) pace(m, 13); } frames++; if (!TM) { late += dt; if (frames % 40 === 0) { pace(late / 40 * 1000, 30); late = 0; } }
     if (!still || Math.abs(first - wantFirst) > .01) raf = requestAnimationFrame(draw); }
