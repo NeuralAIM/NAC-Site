@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?2529f66f";
-import {st, act, login, passed, store} from "./api.js?2529f66f";
-import {friends, since, left} from "./app.js?2529f66f";
-import {modes, modesOn, modeOf, modeName} from "./data.js?2529f66f";
-import {line, teamHead, report} from "./match.js?2529f66f";
-import {lately} from "./table.js?2529f66f";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?67a03ed5";
+import {st, act, login, passed, store} from "./api.js?67a03ed5";
+import {friends, since, left} from "./app.js?67a03ed5";
+import {modes, modesOn, modeOf, modeName} from "./data.js?67a03ed5";
+import {line, teamHead, report} from "./match.js?67a03ed5";
+import {lately} from "./table.js?67a03ed5";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old;      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -63,7 +63,7 @@ function room(S, r, again) {
   const off = lacks() && !st.info?.demo, out = OUT[r.kick], stop = out || off ? h("p.halt", {"data-k": "halt", role: "alert"}, icon("shield"), h("span", out && !off ? [h("b", out[0] + " "), out[1]] : "Для игры на наших серверах нужен NAC Client."), off ? h("a.btn.min", {href: "#/start"}, "Как подключить") : null) : null;
   const tables = () => h("div.tables", {"data-k": "tables"}, M.size === 1 ? sheet(null) : T.map(i => h("section", {"data-k": "t" + i}, teamHead(r, i, name(i)), sheet(i))));
   const veto = r.phase === "veto", live = r.phase === "live", T = [mine, 1 - mine], x = /^(?:password (\S+); )?connect (\S+)/.exec(r.connect || "");
-  if (veto) return ["Выбор карты", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " veto"}, h("div.top", {"data-k": "top"}, h("small", modeName(r.mode)), h("h1", turn ? "Уберите карту" : "Выбирает соперник"), h("p.count", {class: s < 6 ? "hurry" : ""}, Math.ceil(s))), stop,
+  if (veto) return [turn ? "Ваш ход" : "Выбор карты", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " veto"}, h("div.top", {"data-k": "top", class: turn ? "turn" : ""}, h("small", turn ? "Ваш ход" : modeName(r.mode)), turn ? h("h1", {"data-k": "h" + r.gone.length, role: "status"}, "Уберите карту") : h("h1", {"data-k": "wait"}, "Выбирает соперник"), h("p.count", {class: s < 6 ? "hurry" : ""}, Math.ceil(s))), stop,
     maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, by: i => i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник"}), tables())];
   // the match: the two sides left and right of the score, below them the rounds and who is stronger
   const a = r.score[mine], b = r.score[1 - mine], solo = M.size === 1, k = p => r.live?.players?.[p.id];

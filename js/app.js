@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?2529f66f";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?2529f66f";
-import {modeName} from "./data.js?2529f66f";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?2529f66f"), match: () => import("./match.js?2529f66f"), player: () => import("./player.js?2529f66f"), lists: () => import("./lists.js?2529f66f"), text: () => import("./text.js?2529f66f"), nick: () => import("./nick.js?2529f66f")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?67a03ed5";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?67a03ed5";
+import {modeName} from "./data.js?67a03ed5";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?67a03ed5"), match: () => import("./match.js?67a03ed5"), player: () => import("./player.js?67a03ed5"), lists: () => import("./lists.js?67a03ed5"), text: () => import("./text.js?67a03ed5"), nick: () => import("./nick.js?67a03ed5")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -61,10 +61,11 @@ function now() {
 // ---------- the match is found ----------
 let ask = null, sound = null, tune = null, rang = 0; const speaker = () => { sound = sound || new AudioContext(); tune = tune || fetch("a/found.mp3?2").then(r => r.arrayBuffer()).then(b => sound.decodeAudioData(b)); tune.catch(() => { tune = null; }); return tune; };      // tools/site_assets/found.py
 // one sound at a time and in one window only. Before the first click the browser holds sounds back and would then play all of them at once: such a one is left out
-const bell = async () => { try { const b = await speaker(); if (sound.state !== "running" || Math.abs(Date.now() - (+localStorage.getItem("nac-rang") || 0)) < 7000) return; localStorage.setItem("nac-rang", Date.now()); const s = sound.createBufferSource(), g = sound.createGain(); g.gain.value = .5; s.buffer = b; s.connect(g).connect(sound.destination); s.start(); } catch { } };
+const bell = async (loud = .5, key = "nac-rang") => { try { const b = await speaker(); if (sound.state !== "running" || Math.abs(Date.now() - (+localStorage.getItem(key) || 0)) < 7000) return; localStorage.setItem(key, Date.now()); const s = sound.createBufferSource(), g = sound.createGain(); g.gain.value = loud; s.buffer = b; s.connect(g).connect(sound.destination); s.start(); } catch { } };
 addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch { } }, {once: true});
+let mine = false; const turned = () => { const r = st.S?.room, on = r?.phase === "veto" && r.cap[r.turn] === st.S.me.id; if (on && !mine) bell(.3, "nac-turn"); mine = on; };      // his turn to take a map away
 function asked() {
-  const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
+  turned(); const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
   if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
   const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
 }

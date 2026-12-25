@@ -1,10 +1,10 @@
 // A player: how strong he is, how it has changed, where and with what he plays best, and every match.
-import {h, icon, ava, trust, level, calib, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?2529f66f";
-import {table, mark} from "./table.js?2529f66f";
-import {st, act, login} from "./api.js?2529f66f";
-import {need, forget, modeName, modes} from "./data.js?2529f66f";
-import {report} from "./match.js?2529f66f";
-import {change} from "./nick.js?2529f66f";
+import {h, icon, ava, trust, level, calib, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?67a03ed5";
+import {table, mark} from "./table.js?67a03ed5";
+import {st, act, login} from "./api.js?67a03ed5";
+import {need, forget, modeName, modes} from "./data.js?67a03ed5";
+import {report} from "./match.js?67a03ed5";
+import {change} from "./nick.js?67a03ed5";
 let who = "", mode = "", map = "", more = 20, soon = 0;
 
 export function view(path, again) {
