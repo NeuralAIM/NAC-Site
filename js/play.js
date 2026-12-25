@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?05771e7a";
-import {st, act, login, passed, store} from "./api.js?05771e7a";
-import {friends, since, left} from "./app.js?05771e7a";
-import {modes, modesOn, modeOf, modeName} from "./data.js?05771e7a";
-import {line, teamHead, report} from "./match.js?05771e7a";
-import {lately} from "./table.js?05771e7a";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?bd5f15df";
+import {st, act, login, passed, store} from "./api.js?bd5f15df";
+import {friends, since, left} from "./app.js?bd5f15df";
+import {modes, modesOn, modeOf, modeName} from "./data.js?bd5f15df";
+import {line, teamHead, report} from "./match.js?bd5f15df";
+import {lately} from "./table.js?bd5f15df";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
