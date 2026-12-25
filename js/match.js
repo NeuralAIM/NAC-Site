@@ -1,13 +1,13 @@
 // One match: the score, a table of the players of each team, how every round ended. The recording is only for those who were in it.
-import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, empty, when, dialog, toast, many} from "./ui.js?bd5f15df";
-import {st, api, login} from "./api.js?bd5f15df";
-import {need, forget, modeName, modes, modeOf} from "./data.js?bd5f15df";
-import {players, lately, tabsOf} from "./table.js?bd5f15df";
+import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, empty, when, dialog, toast, many} from "./ui.js?ca27d58c";
+import {st, api, login} from "./api.js?ca27d58c";
+import {need, forget, modeName, modes, modeOf} from "./data.js?ca27d58c";
+import {players, lately, tabsOf} from "./table.js?ca27d58c";
 let tab = "all", by = "team", side = 0, at = "", soon = 0, waited = "";      // waited: the match whose percentages were not there yet when he looked at it
 const HOW = {1: ["bomb", "бомба взорвалась"], 7: ["kit", "бомбу обезвредили"], 8: ["skull", "все соперники убиты"], 9: ["skull", "все соперники убиты"], 12: ["time", "вышло время"]};
 
 export function view(path, again) {
-  const id = +path[1]; if (at !== path[1]) { at = path[1]; tab = "all"; side = 0; } if (!id) return ["Матч", empty("Такого матча нет")]; const c = need("match/" + id, again, 1e9), m = c.d; const fresh = m?.phase === "live" ? 4 : m?.check === "wait" ? 8 : m?.check === "none" && Date.now() / 1000 - m.ended < 6 * 3600 ? 60 : 0; if (m?.check === "wait") waited = path[1]; clearTimeout(soon); if (fresh) { need("match/" + id, again, fresh); soon = setTimeout(again, fresh * 1000 + 300); }      // the match goes on, or the network has not read its recording yet
+  const id = path[1]; if (at !== path[1]) { at = path[1]; tab = "all"; side = 0; } if (!id) return ["Матч", empty("Такого матча нет")]; const c = need("match/" + id, again, 1e9), m = c.d; const fresh = m?.phase === "live" ? 4 : m?.check === "wait" ? 8 : m?.check === "none" && Date.now() / 1000 - m.ended < 6 * 3600 ? 60 : 0; if (m?.check === "wait") waited = path[1]; clearTimeout(soon); if (fresh) { need("match/" + id, again, fresh); soon = setTimeout(again, fresh * 1000 + 300); }      // the match goes on, or the network has not read its recording yet
   if (!m) return ["Матч", c.e ? empty("Матч не открылся", c.e.message, h("a.btn", {href: "#/matches"}, "Все матчи")) : h("div.wait")]; const live = m.phase === "live", size = Math.max(...m.teams.map(t => t.length)), me = st.S?.me.id, mine = m.teams.findIndex(t => t.some(p => p.id === me)), all = m.teams.flat(), own = all.find(p => p.id === me), full = !live && all.every(p => p.n), left = mine === 1 ? 1 : 0, T = [left, 1 - left];
   const name = i => size === 1 ? m.teams[i][0]?.name : i === mine ? "Ваша команда" : mine >= 0 ? "Соперники" : `Команда ${head(m, i)?.name}`;
   return [`${mapName(m.map)} ${m.score.join(":")}`, h("div.match", {"data-k": "m" + id, class: "s" + size},

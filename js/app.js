@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?bd5f15df";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?bd5f15df";
-import {modeName} from "./data.js?bd5f15df";
-const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?bd5f15df"), match: () => import("./match.js?bd5f15df"), player: () => import("./player.js?bd5f15df"), lists: () => import("./lists.js?bd5f15df"), text: () => import("./text.js?bd5f15df"), nick: () => import("./nick.js?bd5f15df")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?ca27d58c";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?ca27d58c";
+import {modeName} from "./data.js?ca27d58c";
+const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?ca27d58c"), match: () => import("./match.js?ca27d58c"), player: () => import("./player.js?ca27d58c"), lists: () => import("./lists.js?ca27d58c"), text: () => import("./text.js?ca27d58c"), nick: () => import("./nick.js?ca27d58c")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let over = null, was = null;      // the match that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -38,7 +38,7 @@ export function draw() {
 // a match that has ended shows its results at once; who is on another page gets a line that leads there
 function ended() {
   const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done") return false;
-  if (path[0] === "play") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || +path[1] !== id) over = id; return false;
+  if (path[0] === "play") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || path[1] !== String(id)) over = id; return false;
 }
 
 // ---------- what goes on while another page is open ----------
