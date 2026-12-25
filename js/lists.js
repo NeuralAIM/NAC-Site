@@ -1,8 +1,8 @@
 // The rating of everybody and the list of all matches.
-import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?3154bfe6";
-import {table, who, rank} from "./table.js?3154bfe6";
-import {st} from "./api.js?3154bfe6";
-import {need, modesOn, modeName} from "./data.js?3154bfe6";
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?05771e7a";
+import {table, who, rank} from "./table.js?05771e7a";
+import {st} from "./api.js?05771e7a";
+import {need, modesOn, modeName} from "./data.js?05771e7a";
 let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {};      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
 const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": "Назад", disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", `${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": "Дальше", disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
 export function view([name], again) {

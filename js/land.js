@@ -1,7 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
-import {h, kids, choice, icon, steamIcon} from "./ui.js?3154bfe6";
-import {login, st} from "./api.js?3154bfe6";
-import {file, progress} from "./files.js?3154bfe6";
+import {h, kids, choice, icon, steamIcon} from "./ui.js?05771e7a";
+import {login, st} from "./api.js?05771e7a";
+import {file, progress} from "./files.js?05771e7a";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -20,7 +20,7 @@ function build() {
   slider(); $("#tags").append(cross, ring); eyes(false); trust(); addEventListener("scroll", scroll, {passive: true}); addEventListener("resize", () => { measure(); scroll(); }); new ResizeObserver(() => { measure(); scroll(); }).observe($("#main"));
   // with the keyboard: a button of a stop that is not reached yet brings the page there
   $("#main").addEventListener("focusin", e => { const k = keys.find(k => k.e.contains(e.target)); if (k && k.stage && (scrollY < k.a - 4 || scrollY > k.b + 4) && e.target.matches(":focus-visible")) scrollTo({top: k.a + 2}); });
-  const flat = () => $("#land").classList.add("flat"), go = () => { for (const n of ["mirage", "people"]) file(`a/${n}${small ? "_s" : ""}.bin`); file("a/round.bin"); file("a/asks.bin"); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on"); return import("./world.js?3154bfe6").then(m => m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels})).then(w => { W = w; if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); }).catch(e => { console.warn(e); flat(); }); };
+  const flat = () => $("#land").classList.add("flat"), go = () => { for (const n of ["mirage", "people"]) file(`a/${n}${small ? "_s" : ""}.bin`); file("a/round.bin"); file("a/asks.bin"); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on"); return import("./world.js?05771e7a").then(m => m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels})).then(w => { W = w; if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); }).catch(e => { console.warn(e); flat(); }); };
   if (navigator.connection?.saveData) flat(); else (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, {timeout: 1200});
 }
 const glide = s => { const k = keys.find(k => k.e === s); scrollTo({top: k ? k.a + 2 : s.offsetTop, behavior: still ? "auto" : "smooth"}); };

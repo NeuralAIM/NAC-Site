@@ -1,5 +1,5 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, levelOf, trust, num, sign, GUN} from "./ui.js?3154bfe6";
+import {h, icon, ava, level, VOID, levelOf, trust, num, sign, GUN} from "./ui.js?05771e7a";
 const sorts = new Map();      // table -> [column, direction]
 
 // cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
@@ -10,10 +10,10 @@ export function table(cols, rows, o) {
     h("tbody", rows.map(r => h("tr", {"data-k": o.id?.(r) ?? r.id, class: o.cls?.(r)}, h("th.who", {scope: "row"}, o.who(r)), cols.map((c, i) => h("td", {class: [c.c, i === by ? "by" : ""].filter(Boolean).join(" ")}, c.v ? c.v(r) : c.f(r) ?? "–")))))));
 }
 export const five = l => l?.length ? h("span.five", {role: "img", "aria-label": `Последние матчи, новый справа: ${[...l].reverse().map(w => w ? "победа" : "поражение").join(", ")}`}, [...l].reverse().map(w => h("i", {class: w ? "w" : "l"}, w ? "П" : "Л"))) : "–";
-export const who = (p, me, more) => h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", {class: p.id === me ? "me" : ""}, p.name, more, trust(p)), p.banned ? h("small.bad", "заблокирован") : p.left ? h("small", "вышел до конца") : p.away ? h("small.back", "переподключается") : null, h("small.rk", {class: p.cal ? "c" : ""}, p.cal ? p.after ? "рейтинг " + p.after : `калибровка ${p.cal.join("/")}` : p.rating, change(p, " "))));
+export const who = (p, me, more) => h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", {class: p.id === me ? "me" : ""}, p.name, more, trust(p)), p.banned ? h("small.bad", "заблокирован") : p.left ? h("small", "вышел до конца") : p.away ? h("small.back", "переподключается") : null, h("small.rk", {class: p.cal ? "c" : ""}, p.cal ? p.after ? "рейтинг " + p.after : p.void ? VOID : `калибровка ${p.cal.join("/")}` : p.rating, change(p, " "))));
 const change = (p, gap = "") => typeof p.delta === "number" ? h("span", {class: "delta " + (p.delta > 0 ? "up" : p.delta < 0 ? "down" : ""), title: "Изменение рейтинга за матч"}, gap + sign(p.delta)) : null;
 // p.after beside p.cal: this match was the last of his calibration
-export const rank = {s: "Ранг", t: "Уровень и рейтинг игрока", c: "rank", f: p => p.cal ? p.after : p.rating, v: p => h("span", p.cal ? p.after ? [level(levelOf(p.after)), h("b", {title: "Рейтинг после калибровки"}, p.after), h("small.dim", "новый")] : [level(p), h("small.dim", "калибровка " + p.cal.join("/"))] : [level(p), h("b", p.rating), change(p)], p.back ? h("small.delta.up", {title: "Вернули за матч с читером"}, "+" + p.back) : null)};
+export const rank = {s: "Ранг", t: "Уровень и рейтинг игрока", c: "rank", f: p => p.cal ? p.after : p.rating, v: p => h("span", p.cal ? p.after ? [level(levelOf(p.after)), h("b", {title: "Рейтинг после калибровки"}, p.after), h("small.dim", "новый")] : [level(p), h("small.dim", p.void ? VOID : "калибровка " + p.cal.join("/"))] : [level(p), h("b", p.rating), change(p)], p.back ? h("small.delta.up", {title: "Вернули за матч с читером"}, "+" + p.back) : null)};
 
 // what the network thinks of the player in this match. check: "wait" the recording is still being read, "done", "none" there will be nothing
 export const cheat = (check, came) => ({s: "Чит", t: "Оценка нейросети: насколько похоже на игру с читом. Она может ошибаться", c: "cheat", f: p => p.pct, v: p => { return typeof p.pct === "number" ? h("span", {class: (p.marked ? "on" : "") + (came ? " came" : "")}, h("b", p.pct + "%"), p.marked ? h("small", "С читом") : null) : check === "wait" ? h("span.thinks", {role: "img", "aria-label": "Анализируем"}) : check === "done" ? h("small.dim", {title: "Оценки за этот матч нет"}, "мало данных") : "–"; }});

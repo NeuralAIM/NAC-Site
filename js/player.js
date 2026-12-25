@@ -1,10 +1,10 @@
 // A player: how strong he is, how it has changed, where and with what he plays best, and every match.
-import {h, icon, ava, trust, level, calib, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?3154bfe6";
-import {table, mark} from "./table.js?3154bfe6";
-import {st, act, login} from "./api.js?3154bfe6";
-import {need, forget, modeName, modes} from "./data.js?3154bfe6";
-import {report} from "./match.js?3154bfe6";
-import {change} from "./nick.js?3154bfe6";
+import {h, icon, ava, trust, level, calib, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?05771e7a";
+import {table, mark} from "./table.js?05771e7a";
+import {st, act, login} from "./api.js?05771e7a";
+import {need, forget, modeName, modes} from "./data.js?05771e7a";
+import {report} from "./match.js?05771e7a";
+import {change} from "./nick.js?05771e7a";
 let who = "", mode = "", map = "", more = 20, soon = 0;
 
 export function view(path, again) {
@@ -31,5 +31,5 @@ function graph(l) {
   e.onpointermove = q => { const b = e.getBoundingClientRect(), i = Math.max(0, Math.min(l.length - 1, Math.round((q.clientX - b.left) / b.width * (l.length - 1)))); for (const [k, v] of Object.entries(at(i))) { pt.style.setProperty(k, v); tip.style.setProperty(k, v); } tip.textContent = l[i]; tip.classList.add("on"); }; e.onpointerleave = () => { for (const [k, v] of Object.entries(at(l.length - 1))) pt.style.setProperty(k, v); tip.classList.remove("on"); }; return e;
 }
 const COLS = [{s: "Счёт", c: "sco", v: g => h("span", {class: g.win ? "w" : "l", role: "img", "aria-label": `${g.win ? "Победа" : "Поражение"} ${g.score.join(":")}`}, g.team === 2 ? `${g.score[1]}:${g.score[0]}` : g.score.join(":"))}, {s: "Рейтинг", t: "Оценка игры в этом матче, 1,00 это средняя", v: g => mark(g.n)}, {s: "У", t: "Убийства", v: g => g.n?.k ?? "–"}, {s: "С", t: "Смерти", v: g => g.n?.d ?? "–"}, {s: "А", t: "Помощь в убийстве", v: g => g.n?.a ?? "–"}, {s: "У/С", t: "Убийства на смерть", v: g => g.n ? num(g.n.k / Math.max(1, g.n.d)) : "–"}, {s: "СУ/Р", t: "Средний урон за раунд", v: g => g.n?.adr ?? "–"}, {s: "ХШ %", t: "Доля убийств в голову", v: g => g.n ? g.n.hs + "%" : "–"},
-  {s: "Очки", t: "Рейтинг после матча и изменение", c: "pts", v: g => h("span", g.cal ? g.rating ? [h("b", g.rating), h("small.dim", "после калибровки")] : h("small.dim", calib(g.cal)) : [h("b", g.rating), h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : "")}, sign(g.delta))], g.back ? h("small.delta.up", {title: "Вернули за матч с читером"}, "+" + g.back) : null)}, {s: "Когда", c: "dim", v: g => when(g.t)}, {s: "", v: g => g.cheater ? h("span.badge.bad", "был читер") : g.marked ? h("span.badge.sus", {title: "Кого-то в этом матче нейросеть считает игроком с читом. Она может ошибаться"}, "с читом") : h("span")}];
+  {s: "Очки", t: "Рейтинг после матча и изменение", c: "pts", v: g => h("span", g.cal ? g.rating ? [h("b", g.rating), h("small.dim", "после калибровки")] : h("small.dim", g.void ? VOID : calib(g.cal)) : [h("b", g.rating), h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : "")}, sign(g.delta))], g.back ? h("small.delta.up", {title: "Вернули за матч с читером"}, "+" + g.back) : null)}, {s: "Когда", c: "dim", v: g => when(g.t)}, {s: "", v: g => g.cheater ? h("span.badge.bad", "был читер") : g.marked ? h("span.badge.sus", {title: "Кого-то в этом матче нейросеть считает игроком с читом. Она может ошибаться"}, "с читом") : h("span")}];
 const list = (l, mode) => table(COLS.filter(c => mode !== "1v1" || c.s !== "А"), l, {key: "games", first: "Карта", cls: () => "open", who: g => h("a.mp", {href: "#/match/" + g.id}, pic(g.map), h("b", mapName(g.map)))});

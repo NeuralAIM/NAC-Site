@@ -42,6 +42,7 @@ const arc = (i, r = 17) => { const a = (-90 + 36 * i + 5) * Math.PI / 180, b = (
 export const LEVELS = [0, 700, 850, 950, 1050, 1150, 1275, 1425, 1600, 1800];
 export const levelOf = r => LEVELS.filter(x => r >= x).length;
 export const calib = ([n, of]) => `Калибровка, ${n} из ${of}`;
+export const VOID = "не в счёт";      // a match against a cheater in the calibration
 export const level = (p, c = "") => { const k = p.cal, l = k ? Math.round(10 * k[0] / k[1]) : typeof p === "number" ? p : p.level, t = k ? calib(k) : `Уровень ${l} из 10`; return h("span", {class: `lvl ${k ? "lc" : "l" + l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, k ? "?" : l)); };
 
 // a picture for people who have none: the same person always gets the same one
