@@ -1,7 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
-import {h, kids, choice, icon, steamIcon} from "./ui.js?67a03ed5";
-import {login, st} from "./api.js?67a03ed5";
-import {file, progress} from "./files.js?67a03ed5";
+import {h, kids, choice, icon, steamIcon} from "./ui.js?5e400a17";
+import {login, st} from "./api.js?5e400a17";
+import {file, progress} from "./files.js?5e400a17";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -23,7 +23,7 @@ function build() {
   // The files start at once, the words are painted next, and only then the picture opens: to start the graphics alone can take the browser a third of a second
   const flat = () => $("#land").classList.add("flat"), painted = new Promise(f => { requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 400); }), go = async () => {
     const e = small ? "_s.bin" : ".bin"; file("a/mirage1" + e); file("a/round.bin"); file("a/asks.bin"); file("a/crew" + e, "a/mirage1" + e); file("a/mirage2" + e, "a/crew" + e); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on");
-    try { const m = await import("./world.js?67a03ed5"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
+    try { const m = await import("./world.js?5e400a17"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
   if (navigator.connection?.saveData) flat(); else go();
 }
 const css = (e, n, v) => { const o = e.was ||= {}; if (o[n] !== v) { o[n] = v; e.style.setProperty(n, v); } }, say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -33,7 +33,7 @@ const glide = s => { const k = keys.find(k => k.e === s); scrollTo({top: k ? k.a
 let SW = 1, SH = 1; function measure() {
   if (!on) return; const v = innerHeight, sky = $("#sky"); SW = sky.clientWidth; SH = sky.clientHeight; for (const e of spots.values()) e.wide = 0; keys = [...document.querySelectorAll("[data-cam]")].map(e => { const t = e.offsetTop, stage = e.classList.contains("stage"); return {e, stage, cam: e.dataset.cam, a: e.id === "hero" ? 0 : stage ? t + v * .12 : t - v * .12, b: e.id === "hero" ? 0 : stage ? t + e.offsetHeight - v * 1.12 : Math.max(t, document.documentElement.scrollHeight - v)}; });
 }
-const auto = {cut: true, eyes: true};
+const auto = {eyes: true};
 function scroll() {
   if (!on || !keys.length) return; const y = scrollY, v = innerHeight; let i = keys.findIndex(k => y < k.a); if (i < 0) i = keys.length; const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)]; let k = a === b ? 0 : clamp((y - a.b) / Math.max(1, b.a - a.b)); if (still && k) W?.go((k < .5 ? a : b).cam, 0, 0); else W?.go(a.cam, clamp((y - a.a) / Math.max(1, a.b - a.a)), k);
   for (const s of keys) if (s.stage) { const o = Math.min(smooth((y - s.a + v * .34) / (v * .3)), 1 - smooth((y - s.b - v * .04) / (v * .3))); s.o = o; css(s.e, "--in", o.toFixed(3)); s.e.classList.toggle("shown", o > .5); }
@@ -57,7 +57,7 @@ function labels(near, tags, key, split) {
   for (const t of tags) {
     if (t.id === "cross") { aim = true; css(cross, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
     if (t.id === "kick") { kick = true; css(ring, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
-    if (t.id === "mark") { if (auto.cut && key === "eye") { const x = clamp(t.x * 100, 14, 86); const d = Math.abs(x - cutAt); setCut(cutAt + (x - cutAt) * (d > 25 || d < .01 || still ? 1 : .12)); } continue; }
+    if (t.id === "mark") { if (key === "eye") { const s = keys.find(k => k.cam === "eye"), x = clamp(t.x * 100 + 30 * (.5 - smooth((scrollY - s.a) / (s.b - s.a) * 1.5 - .25)), 8, 92); const d = Math.abs(x - cutAt); setCut(cutAt + (x - cutAt) * (d > 25 || d < .01 || still ? 1 : .12)); } continue; }
     const p = /^p\d$/.test(t.id) ? SURE[+t.id[1]] : -1; if (t.x < .02 || t.x > .98 || t.y < .08 || t.y > .97) continue; seen.add(t.id); let e = spots.get(t.id); if (!e) { e = h("span"); $("#tags").append(e); spots.set(t.id, e); }
     const [text, c] = p >= 0 ? [p + " %", p > 89 ? "sum hot" : "sum"] : WORDS[t.id](t); if (e.textContent !== text || e.className !== c) { e.textContent = text; e.className = c; e.wide = 0; } if (t.id === "hit") { const left = t.x > .7; css(e, "transform", `translate(${(t.x * w + (left ? -46 : 46)).toFixed(1)}px, ${(t.y * v).toFixed(1)}px) translate(${left ? -100 : 0}%, -50%)`); css(e, "opacity", 1); continue; } const half = (e.wide ||= e.offsetWidth) / 2 + 12; css(e, "transform", `translate(${clamp(t.x * w, half, w - half).toFixed(1)}px, ${Math.max(t.y * v, 108).toFixed(1)}px) translate(-50%, -100%)`); css(e, "opacity", 1);
   }
@@ -71,13 +71,13 @@ let told = ""; function hud(key) {
 }
 
 // ---------- the stops ----------
-let cutAt = NaN; function setCut(x) { if (x === cutAt) return; cutAt = x; const c = $("#cmp"); c.style.setProperty("--x", x + "%"); $("#cut").value = x; c.dataset.l = x > 22 ? "1" : ""; c.dataset.r = x < 80 ? "1" : ""; W?.cut(x / 100); }
+let cutAt = NaN; function setCut(x) { if (x === cutAt) return; cutAt = x; const c = $("#cmp"); c.style.setProperty("--x", x + "%"); c.dataset.l = x > 22 ? "1" : ""; c.dataset.r = x < 80 ? "1" : ""; W?.cut(x / 100); }
 function slider() {
-  const c = $("#cmp"), r = $("#cut"); let hand = "", at = null, smoke = false, fire = 0; r.oninput = () => { auto.cut = false; setCut(+r.value); };
-  const slide = e => { auto.cut = false; const b = c.getBoundingClientRect(); setCut(clamp((e.clientX - b.left) / b.width) * 100); }, shot = () => W?.shoot(at.clientX / $('#sky').clientWidth, at.clientY / $("#sky").clientHeight), end = () => { hand = ""; clearInterval(fire); };
+  const c = $("#cmp"); let at = null, smoke = false, fire = 0;      // the line belongs to the page: it goes over the enemy while the page is scrolled (labels)
+  const shot = () => W?.shoot(at.clientX / $('#sky').clientWidth, at.clientY / $("#sky").clientHeight), end = () => clearInterval(fire);
   // near the line the hand moves it, in the smoke it shoots
-  c.onpointerdown = e => { if (e.button) return; const b = c.getBoundingClientRect(), d = Math.abs(e.clientX - b.left - cutAt / 100 * b.width); at = e; hand = smoke && d > 44 ? "shot" : "line"; c.setPointerCapture(e.pointerId); if (hand === "line") slide(e); else { shot(); clearInterval(fire); fire = setInterval(shot, 100); } };
-  c.onpointermove = e => { at = e; if (hand === "line") slide(e); }; c.onpointerup = c.onpointercancel = c.onlostpointercapture = end;
+  c.onpointerdown = e => { if (e.button || !smoke) return; at = e; c.setPointerCapture(e.pointerId); shot(); end(); fire = setInterval(shot, 100); };
+  c.onpointermove = e => { at = e; }; c.onpointerup = c.onpointercancel = c.onlostpointercapture = end;
   const draw = () => kids($("#tools"), [h("button", {type: "button", class: "btn" + (smoke ? " light" : ""), "aria-pressed": String(smoke), onclick: () => { smoke = !smoke; W?.smoke(smoke); c.classList.toggle("fire", smoke); draw(); }}, icon("smoke"), smoke ? "Убрать дым" : "Поставить дым"), smoke ? h("button.btn", {type: "button", onclick: () => W?.shoot(.5, .46, true)}, "Взорвать HE") : null, smoke ? h("span.hint", "Стреляйте прямо в дым") : null]); draw(); setCut(88);
 }
 let eyesOn = null; function eyes(x) { if (x === eyesOn) return; eyesOn = x; W?.eyes(x); kids($("#view"), [choice("Откуда смотреть", [[false, "Со стороны"], [true, "Его глазами"]], x, v => { auto.eyes = false; eyes(v); })]); }

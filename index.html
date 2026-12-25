@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
-<title>NAC. CS2, где читы теряют смысл</title>
-<meta name="description" content="Площадка для матчей в CS2. Туман войны на сервере, процент чита у каждого игрока, античит на компьютере по желанию, Windows и Linux.">
+<title>NAC - NeuralAntiCheat</title>
+<meta name="description" content="Матчи CS2 с рейтингом и сезонами. Врагов за стеной сервер не присылает, поэтому WH нечего показать, а аимбот находит нейросеть: она проверяет каждый бой.">
 <meta name="theme-color" content="#0a0b0c">
-<meta property="og:title" content="NAC. CS2, где читы теряют смысл"><meta property="og:description" content="Туман войны на сервере, процент чита у каждого игрока, античит на компьютере по желанию, Windows и Linux."><meta property="og:type" content="website"><meta property="og:image" content="https://aimbot.pro/a/poster.webp">
+<meta property="og:title" content="NAC - NeuralAntiCheat"><meta property="og:description" content="Матчи CS2 с рейтингом и сезонами. Врагов за стеной сервер не присылает, поэтому WH нечего показать, а аимбот находит нейросеть: она проверяет каждый бой."><meta property="og:type" content="website"><meta property="og:image" content="https://aimbot.pro/a/poster.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="a/wide.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="a/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css?67a03ed5"><link rel="stylesheet" href="css/land.css?67a03ed5"><link rel="stylesheet" href="css/app.css?67a03ed5">
-<script src="config.js?67a03ed5"></script><script src="js/first.js?67a03ed5"></script>
-<script type="module" src="js/main.js?67a03ed5"></script><link rel="modulepreload" href="js/ui.js?67a03ed5"><link rel="modulepreload" href="js/api.js?67a03ed5"><link rel="modulepreload" href="js/land.js?67a03ed5"><link rel="modulepreload" href="js/files.js?67a03ed5"><link rel="modulepreload" href="js/bar.js?67a03ed5">
+<link rel="stylesheet" href="css/base.css?5e400a17"><link rel="stylesheet" href="css/land.css?5e400a17"><link rel="stylesheet" href="css/app.css?5e400a17">
+<script src="config.js?5e400a17"></script><script src="js/first.js?5e400a17"></script>
+<script type="module" src="js/main.js?5e400a17"></script><link rel="modulepreload" href="js/ui.js?5e400a17"><link rel="modulepreload" href="js/api.js?5e400a17"><link rel="modulepreload" href="js/land.js?5e400a17"><link rel="modulepreload" href="js/files.js?5e400a17"><link rel="modulepreload" href="js/bar.js?5e400a17">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -44,8 +44,7 @@
       <div class="stick">
         <div class="cmp" id="cmp">
           <span class="tag l">Обычный сервер<em>, чит включён</em></span><span class="tag r">NAC<em>, чит включён</em></span>
-          <span class="edge" aria-hidden="true"></span><button class="grip" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
-          <input id="cut" type="range" min="0" max="100" step="0.5" value="88" aria-label="Сравнить обычный сервер и NAC">
+          <span class="edge" aria-hidden="true"></span>
         </div>
         <div class="say"><h2 id="walls-h">Чит включён. Рисовать некого</h2><p>Врага, которого не видно, сервер вам не присылает.</p><div class="tools" id="tools"></div></div>
       </div>
@@ -68,8 +67,8 @@
 
     <section id="duel" class="stage" data-cam="duel" aria-labelledby="duel-h">
       <div class="stick"><div class="say">
-        <h2 id="duel-h">Читер виден сразу после матча</h2>
-        <p>Нейросеть проверила все его бои.</p>
+        <h2 id="duel-h">Рейдж банится в течение раунда, легит после игры</h2>
+        <p>За эксплойты бан тоже в течение раунда.</p>
       </div></div>
     </section>
 
@@ -90,19 +89,6 @@
     </section>
 
     <section id="begin" class="scene" data-cam="end" aria-labelledby="begin-h">
-      <div class="versus">
-        <h2>Чем это отличается от обычного сервера</h2>
-        <table>
-          <thead><tr><td></td><th scope="col">Обычный сервер</th><th scope="col">NAC</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Враг за стеной</th><td>Компьютер знает, где он, и чит его рисует</td><td>Сервер его не присылает, рисовать некого</td></tr>
-            <tr><th scope="row">Аимбот</th><td>Остаётся догадкой</td><td>Процент чита у каждого сразу после матча</td></tr>
-            <tr><th scope="row">Кто-то не пришёл</th><td>Играете в меньшинстве</td><td>Матч отменён, очки на месте</td></tr>
-            <tr><th scope="row">Кто-то вылетел</th><td>Игра идёт дальше без него</td><td>Игра встаёт на паузу</td></tr>
-            <tr><th scope="row">Рейтинг</th><td>Обычно нет</td><td>Калибровка и новый сезон каждый месяц</td></tr>
-          </tbody>
-        </table>
-      </div>
       <div class="say">
         <h2 id="begin-h">Войти и нажать «Найти матч»</h2>
         <div class="acts"><button class="btn go big enter" type="button">Войти через Steam</button></div>
@@ -111,7 +97,7 @@
       <div class="faq">
         <details><summary>А если нейросеть ошибётся?</summary><p>Процент это оценка. Один удачный бой её не поднимет: нейросеть считает все бои матча. Если боёв было мало, вместо числа стоит «мало данных».</p></details>
         <details><summary>Что узнаёт программа, если её поставить?</summary><p>Движение, кнопки и колесо мыши, клавиши движения, прыжка, приседания и перезарядки, только пока открыта игра. Об остальных клавишах знает лишь то, что какая-то нажата. Экран, файлы, переписку и другие программы она не смотрит. <a href="#/rules/data">Полный список</a></p></details>
-        <details><summary>Что будет, если выйти из матча?</summary><p>Поиск закроется на 5 минут, за следующий раз на 30, потом на 2 часа и на сутки. Считаются последние семь дней.</p></details>
+        <details><summary>Что будет, если выйти из матча?</summary><p>Поиск закроется на 5 минут, за следующий раз на 30, потом на 2 часа и на сутки. Каждый день без нарушений снижает срок на одну ступень.</p></details>
       </div>
     </section>
   </main>

@@ -1,6 +1,6 @@
 // Smoke of the game: a small volume (the cells of 20 units a grenade filled) with billows, light from the sun of the map, holes from shots and grenades.
 // Four steps: billows once into a 3D texture; for every picture the density and the light of the volume; one ray for every pixel of a half-size picture; that picture is smoothed over time and laid over the scene.
-import {built} from "./scene.js?67a03ed5";
+import {built} from "./scene.js?5e400a17";
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2D;`, TRI = HEAD + `
 out vec2 s; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; s = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`,

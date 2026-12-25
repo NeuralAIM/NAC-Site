@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?67a03ed5";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?67a03ed5";
-import {modeName} from "./data.js?67a03ed5";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?67a03ed5"), match: () => import("./match.js?67a03ed5"), player: () => import("./player.js?67a03ed5"), lists: () => import("./lists.js?67a03ed5"), text: () => import("./text.js?67a03ed5"), nick: () => import("./nick.js?67a03ed5")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?5e400a17";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?5e400a17";
+import {modeName, modeOf} from "./data.js?5e400a17";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?5e400a17"), match: () => import("./match.js?5e400a17"), player: () => import("./player.js?5e400a17"), lists: () => import("./lists.js?5e400a17"), text: () => import("./text.js?5e400a17"), nick: () => import("./nick.js?5e400a17")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -10,7 +10,7 @@ const $ = q => root.querySelector(q);
 
 export function show(p) {
   if (!root) build(); on = true; if (p[0] === "party") { join(p[1]); return; } path = PAGES[p[0]] ? p : ["play"]; drawer = false; draw(); const m = $("#page"); if (document.activeElement && document.activeElement !== document.body && !m.contains(document.activeElement)) m.focus({preventScroll: true});
-  if (!st.info) info().then(draw); fresh(); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || st.S?.me.ban?.left || since() !== null)) draw(); }, 500);
+  if (!st.info) info().then(draw); fresh(); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, st.token ? 60000 : 30000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || st.S?.me.ban?.left || since() !== null)) draw(); }, 500);
 }
 // a page that has been open for long is an old one: when he goes to another page, a newer site is loaded
 let looked = Date.now(); const stamp = s => /js\/main\.js\?(\w+)/.exec(s)?.[1];
@@ -74,12 +74,12 @@ function asked() {
 let hunt = 0; function search(v) { word = v; clearTimeout(hunt); if (v.trim().length < 2) { found = null; return draw(); } hunt = setTimeout(async () => { try { const d = await api("find?v=" + encodeURIComponent(v.trim())); if (word === v) found = d.players; } catch (e) { found = []; toast(e.message, true); } draw(); }, 280); }
 const man = (p, note, ...b) => h("div.man", {"data-k": p.id, class: p.on === false ? "gone" : ""}, h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", p.name), note ? h("small", {class: p.on && !p.busy ? "here" : ""}, note) : null)), ...b), quick = (i, t, f, go) => h("button", {type: "button", class: "btn sq min" + (go ? " go" : ""), title: t, "aria-label": t, onclick: f}, icon(i));
 function side() {
-  const S = st.S, e = $("#side"); if (!S) return kids(e, []); const inside = new Set(S.party.who.map(p => p.id)), on = S.friends.filter(p => p.on), off = S.friends.filter(p => !p.on);
+  const S = st.S, e = $("#side"); if (!S) return kids(e, []); const solo = modeOf(S.party.mode).size === 1; const inside = new Set(S.party.who.map(p => p.id)), on = S.friends.filter(p => p.on), off = S.friends.filter(p => !p.on);
   kids(e, [h("header", h("h2", "Друзья"), h("button.btn.sq.quiet.shut", {type: "button", "aria-label": "Закрыть", onclick: () => friends(false)}, icon("x"))), h("label.search", icon("search"), h("input", {type: "search", placeholder: "Найти игрока", "aria-label": "Найти игрока по имени", maxlength: 40, oninput: e => search(e.target.value)})),
     found ? h("section", {"data-k": "found"}, h("h3", "Нашлось"), found.length ? found.map(p => man(p, null, p.id !== S.me.id && !S.friends.some(f => f.id === p.id) ? quick("plus", "Добавить в друзья", () => act("friend/add", {v: p.id}, "Запрос отправлен")) : null)) : h("p.none", "Такого имени нет")) : null,
     S.invites.length ? h("section", {"data-k": "inv"}, h("h3", "Зовут играть"), S.invites.map(p => man({...p, on: true}, "ждёт " + Math.ceil(Math.max(0, p.left - passed())) + " с", quick("check", "Пойти", () => act("friend/come", {v: p.id}, "Вы в группе"), true), quick("x", "Отказаться", () => act("friend/stay", {v: p.id}))))) : null,
     S.asks.length ? h("section", {"data-k": "asks"}, h("h3", "Хотят дружить"), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
-    on.length ? h("section", {"data-k": "on"}, h("h3", `На сайте, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "свободен", inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
+    on.length ? h("section", {"data-k": "on"}, h("h3", `На сайте, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "свободен", solo || inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
     off.length ? h("section", {"data-k": "off"}, h("h3", "Не на сайте"), off.map(p => man(p, null))) : null,
-    h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
+    solo ? null : h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
 }

@@ -1,8 +1,8 @@
 // One match: the score, a table of the players of each team, how every round ended. The recording is only for those who were in it.
-import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, empty, when, dialog, toast, many} from "./ui.js?67a03ed5";
-import {st, api, login} from "./api.js?67a03ed5";
-import {need, forget, modeName, modes, modeOf} from "./data.js?67a03ed5";
-import {players, lately, tabsOf} from "./table.js?67a03ed5";
+import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, empty, when, dialog, toast, many} from "./ui.js?5e400a17";
+import {st, api, login} from "./api.js?5e400a17";
+import {need, forget, modeName, modes, modeOf} from "./data.js?5e400a17";
+import {players, lately, tabsOf} from "./table.js?5e400a17";
 let tab = "all", by = "team", side = 0, at = "", soon = 0, waited = "";      // waited: the match whose percentages were not there yet when he looked at it
 const HOW = {1: ["bomb", "бомба взорвалась"], 7: ["kit", "бомбу обезвредили"], 8: ["skull", "все соперники убиты"], 9: ["skull", "все соперники убиты"], 12: ["time", "вышло время"]};
 
