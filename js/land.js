@@ -79,7 +79,7 @@ let eyesOn = null; function eyes(x) { if (x === eyesOn) return; eyesOn = x; W?.e
 // the speed of his aim over time: the peaks no hand makes
 function reel() {
   chase = W.chase; const m = Math.max(...chase.v), d = chase.v.map((v, i) => `${i ? "L" : "M"}${((i + .5) / chase.v.length * 1000).toFixed(1)} ${(58 - 54 * (v / m) ** .8).toFixed(1)}`).join(""), T = t => (t - chase.a) / (chase.b - chase.a) * 100; head = h("i.now");
-  $("#reel").append(h("span", "Скорость прицела"), h("div", h("svg", {viewBox: "0 0 1000 60", preserveAspectRatio: "none"}, h("path", {d})), chase.hits.map(t => h("i.jump", {style: {"--t": T(t) + "%"}})), head), h("small", "Пример: момент добавлен в запись честного игрока")); W.eyes(eyesOn);
+  $("#reel").append(h("span", "Скорость прицела"), h("div", h("svg", {viewBox: "0 0 1000 60", preserveAspectRatio: "none"}, h("path", {d})), chase.hits.map(t => h("i.jump", {style: {"--t": T(t) + "%"}})), head)); W.eyes(eyesOn);
 }
 
 function trust() { const draw = v => { W?.trust(v); kids($("#trust"), [choice("Античит на компьютере", [[false, "Без него"], [true, "С ним"]], v, draw), h("p.meter", {"data-on": v ? "1" : "0", role: "status"}, h("span", "Доверие"), h("i"), h("i"), h("i"), h("b", v ? "выше" : "обычное"))]); }; draw(false); }

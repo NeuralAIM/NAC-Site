@@ -8,4 +8,4 @@ async function route() {
   if (!name) { history.replaceState(null, "", "#/play"); path[0] = "play"; } try { app = app || await import("./app.js"); app.show(path); } catch (e) { console.error(e); }
 }
 addEventListener("hashchange", () => { if (location.hash === "#main") return; scrollTo(0, 0); route(); }); onState(() => { if (root.dataset.at === "land") enter(); });
-(async () => { if (/^#(code|login)=/.test(location.hash)) await back(); info(); if (st.token) poll(); await route(); })();
+if (root.dataset.at !== "wait") (async () => { if (/^#(code|login)=/.test(location.hash)) await back(); info(); if (st.token) poll(); await route(); })();
