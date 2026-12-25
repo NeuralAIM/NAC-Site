@@ -30,7 +30,7 @@ export function view(path, again) {
     notes(S, P, lacks() && why === S.why && /NAC/.test(why) ? "" : why, chief), lacks() ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", "Запустите NAC Client"), h("p", "Он нужен для игры на наших серверах. Уже подключали? Просто откройте его.", st.info?.demo ? " Это показ, искать можно и так." : "")), h("div.acts", program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), "Скачать") : null, h("a.btn", {href: "#/start"}, "Как подключить"))) : null,
     h("div.under", {"data-k": "under"}, last(S), S.client?.link && !S.client.must && !S.me.trust ? h("a.last", {"data-k": "raise", href: "#/start"}, icon("shield"), h("span", h("b", "Доверие обычное"), h("small", "С программой NAC будет выше")), icon("right")) : null, running(), me(S, M))];
 }
-const rule = M => h("p", M.size === 1 ? `До ${M.win} побед в раундах, без бомбы.` : `С бомбой, до ${M.win} выигранных раундов.`, " Карту выбираете по очереди: каждый убирает лишнюю.");
+const rule = M => h("p", `С бомбой, до ${M.win} выигранных раундов.`, " Карту выбираете по очереди: каждый убирает лишнюю.");
 // before the login: the same place with one button
 function guest(again) {
   const on = modesOn(), M = modeOf(on.some(m => m.id === mode) ? mode : on[0]?.id);
@@ -75,5 +75,5 @@ function room(S, r, again) {
     live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`}, icon("server"), "Зайти на сервер") : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), "Команда для консоли") : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), "Пожаловаться") : null) : null,
     tables(), r.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", "Раунды"), line(r, T, name)) : null, about(r, M))];
 }
-const about = (r, M) => h("section.about", {"data-k": "about"}, h("h2", "Правила матча"), h("ul", (M.size === 1 ? [["play", "Каждый раунд AK-47 или M4, Desert Eagle и броня"], ["time", "На раунд 75 секунд. Вышло время: выиграл тот, у кого больше здоровья"]] : [["bomb", "С бомбой, сторону выбирает победитель ножевого раунда"], ["pause", "Пауза в чате игры: !pause"]]).concat([["flag", `До ${M.win} побед`], ["film", "Запись появится на странице матча"]]).map(([i, t]) => h("li", icon(i), h("span", t)))));
+const about = (r, M) => h("section.about", {"data-k": "about"}, h("h2", "Правила матча"), h("ul", [["bomb", M.size === 1 ? "С бомбой и закупом" : "С бомбой, сторону выбирает победитель ножевого раунда"], ["play", `После ${M.win - 1} раундов смена сторон`], ["pause", "Пауза: голосование в меню игры"]].concat([["flag", `До ${M.win} побед`], ["film", "Запись появится на странице матча"]]).map(([i, t]) => h("li", icon(i), h("span", t)))));
 const order = M => (a, b) => { const l = M.maps; return l.indexOf(a) - l.indexOf(b); };
