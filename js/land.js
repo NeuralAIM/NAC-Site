@@ -1,7 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
-import {h, kids, choice, icon, steamIcon} from "./ui.js?9095c18c";
-import {login, st} from "./api.js?9095c18c";
-import {file, progress} from "./files.js?9095c18c";
+import {h, kids, choice, icon, steamIcon} from "./ui.js?e2f6899e";
+import {login, st} from "./api.js?e2f6899e";
+import {file, progress} from "./files.js?e2f6899e";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -20,44 +20,48 @@ function build() {
   slider(); $("#tags").append(cross, ring); eyes(false); trust(); addEventListener("scroll", scroll, {passive: true}); addEventListener("resize", () => { measure(); scroll(); }); new ResizeObserver(() => { measure(); scroll(); }).observe($("#main"));
   // with the keyboard: a button of a stop that is not reached yet brings the page there
   $("#main").addEventListener("focusin", e => { const k = keys.find(k => k.e.contains(e.target)); if (k && k.stage && (scrollY < k.a - 4 || scrollY > k.b + 4) && e.target.matches(":focus-visible")) scrollTo({top: k.a + 2}); });
-  const flat = () => $("#land").classList.add("flat"), go = () => { for (const n of ["mirage", "people"]) file(`a/${n}${small ? "_s" : ""}.bin`); file("a/round.bin"); file("a/asks.bin"); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on"); return import("./world.js?9095c18c").then(m => m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels})).then(w => { W = w; if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); }).catch(e => { console.warn(e); flat(); }); };
-  if (navigator.connection?.saveData) flat(); else (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, {timeout: 1200});
+  // The files start at once, the words are painted next, and only then the picture opens: to start the graphics alone can take the browser a third of a second
+  const flat = () => $("#land").classList.add("flat"), painted = new Promise(f => { requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 400); }), go = async () => {
+    const e = small ? "_s.bin" : ".bin"; file("a/mirage1" + e); file("a/round.bin"); file("a/asks.bin"); file("a/crew" + e, "a/mirage1" + e); file("a/mirage2" + e, "a/crew" + e); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on");
+    try { const m = await import("./world.js?e2f6899e"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
+  if (navigator.connection?.saveData) flat(); else go();
 }
+const css = (e, n, v) => { const o = e.was ||= {}; if (o[n] !== v) { o[n] = v; e.style.setProperty(n, v); } }, say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 const glide = s => { const k = keys.find(k => k.e === s); scrollTo({top: k ? k.a + 2 : s.offsetTop, behavior: still ? "auto" : "smooth"}); };
 
 // ---------- scroll: a stop holds the camera from a to b, between two stops it flies ----------
-function measure() {
-  if (!on) return; const v = innerHeight; keys = [...document.querySelectorAll("[data-cam]")].map(e => { const t = e.offsetTop, stage = e.classList.contains("stage"); return {e, stage, cam: e.dataset.cam, a: e.id === "hero" ? 0 : stage ? t + v * .12 : t - v * .12, b: e.id === "hero" ? 0 : stage ? t + e.offsetHeight - v * 1.12 : Math.max(t, document.documentElement.scrollHeight - v)}; });
+let SW = 1, SH = 1; function measure() {
+  if (!on) return; const v = innerHeight, sky = $("#sky"); SW = sky.clientWidth; SH = sky.clientHeight; for (const e of spots.values()) e.wide = 0; keys = [...document.querySelectorAll("[data-cam]")].map(e => { const t = e.offsetTop, stage = e.classList.contains("stage"); return {e, stage, cam: e.dataset.cam, a: e.id === "hero" ? 0 : stage ? t + v * .12 : t - v * .12, b: e.id === "hero" ? 0 : stage ? t + e.offsetHeight - v * 1.12 : Math.max(t, document.documentElement.scrollHeight - v)}; });
 }
 const auto = {cut: true, eyes: true};
 function scroll() {
   if (!on || !keys.length) return; const y = scrollY, v = innerHeight; let i = keys.findIndex(k => y < k.a); if (i < 0) i = keys.length; const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)]; let k = a === b ? 0 : clamp((y - a.b) / Math.max(1, b.a - a.b)); if (still && k) W?.go((k < .5 ? a : b).cam, 0, 0); else W?.go(a.cam, clamp((y - a.a) / Math.max(1, a.b - a.a)), k);
-  for (const s of keys) if (s.stage) { const o = Math.min(smooth((y - s.a + v * .34) / (v * .3)), 1 - smooth((y - s.b - v * .04) / (v * .3))); s.e.style.setProperty("--in", o.toFixed(3)); s.e.classList.toggle("shown", o > .5); }
+  for (const s of keys) if (s.stage) { const o = Math.min(smooth((y - s.a + v * .34) / (v * .3)), 1 - smooth((y - s.b - v * .04) / (v * .3))); s.o = o; css(s.e, "--in", o.toFixed(3)); s.e.classList.toggle("shown", o > .5); }
   // the button of the header is orange only while the big one is not on the screen
   $("#head").classList.toggle("past", y > v * .5 && y < keys.at(-1).a - v * .4);
   // what darkens the picture under the words: one layer over the whole window, so no edge of it ever moves through the picture
-  const S = {l: 0, d: 0, t: 0}, tall = TALL.matches; for (const s of keys) { const o = s.cam === "hero" ? 1 - smooth(y / (v * .55)) : s.stage ? +s.e.style.getPropertyValue("--in") : smooth((y - s.a + v * .42) / (v * .4)); for (const k of tall ? s.stage || s.cam === "hero" ? ["d"] : ["d", "t"] : s.cam === "eye" ? ["d"] : s.cam === "plan" ? ["t"] : s.cam === "hunt" ? ["l", "d"] : ["l"]) S[k] = Math.max(S[k], o * (k === "d" && s.cam === "hunt" && !tall ? .8 : 1)); } for (const k in S) $("#sky").style.setProperty("--" + k, S[k].toFixed(3));
+  const S = {l: 0, d: 0, t: 0}, tall = TALL.matches; for (const s of keys) { const o = s.cam === "hero" ? 1 - smooth(y / (v * .55)) : s.stage ? s.o : smooth((y - s.a + v * .42) / (v * .4)); for (const k of tall ? s.stage || s.cam === "hero" ? ["d"] : ["d", "t"] : s.cam === "eye" ? ["d"] : s.cam === "plan" ? ["t"] : s.cam === "hunt" ? ["l", "d"] : ["l"]) S[k] = Math.max(S[k], o * (k === "d" && s.cam === "hunt" && !tall ? .8 : 1)); } const sky = $("#sky"); for (const k in S) css(sky, "--" + k, S[k].toFixed(3));
   const part = n => { const s = keys.find(k => k.cam === n); return clamp((y - s.a) / (s.b - s.a)); }; if (auto.eyes && !still) eyes(part("hunt") > .55);
   const r = keys.find(k => k.cam === "plan"); W?.sight(y > r.a - v * .5 && y < r.b + v * .45 ? 1 : 0);
 }
 function tick() {
   if (st.info?.modes && !$("#modes").firstChild) { const l = st.info.modes.filter(m => m.on).map(m => m.name || m.id.replace("v", " на ")); if (l.length) $("#modes").append("Сейчас играют: " + l.join(", ")); }
-  if (!W || document.hidden) return; const t = Math.floor(W.time); $("#clock").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; const f = W.foes, [a, b] = W.alive; $("#all").textContent = f ? `чит видит ${W.all} из ${f}` : "раунд закончился"; $("#few").textContent = f ? `чит видит ${W.knows} из ${f}` : "раунд закончился"; $("#left-t").textContent = a; $("#left-ct").textContent = b;
+  if (!W || document.hidden) return; const t = Math.floor(W.time); say($("#clock"), `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`); const f = W.foes, [a, b] = W.alive; say($("#all"), f ? `чит видит ${W.all} из ${f}` : "раунд закончился"); say($("#few"), f ? `чит видит ${W.knows} из ${f}` : "раунд закончился"); say($("#left-t"), String(a)); say($("#left-ct"), String(b));
 }
 
 // ---------- words that stand beside people ----------
-const spots = new Map(), SURE = [1, 3, 2, 6, 1, 4, 2, 8, 3, 97]; let head = null, chase = {a: 0, b: 1};
+const round = $("#round"), spots = new Map(), SURE = [1, 3, 2, 6, 1, 4, 2, 8, 3, 97]; let head = null, chase = {a: 0, b: 1};
 const cross = h("i.cross"), ring = h("i.kick"), WORDS = {jump: () => ["Подозрительный момент", "hot"], came: () => ["Вышел из-за стены, сервер его прислал", "small"], me1: () => ["Вы", "small"], cheat: () => ["Читер", "small"], prey: () => ["Ваш напарник", "small"], you: () => ["Вы", "small"], youb: () => ["Вы", "small"], star: () => ["С читом: 97 %", "hot"]};
 function labels(near, tags, key, split) {
-  const seen = new Set(), w = $('#sky').clientWidth, v = $("#sky").clientHeight; let aim = false, kick = false; $("#round").style.setProperty("--split", split.toFixed(3));
+  const seen = new Set(), w = SW, v = SH; let aim = false, kick = false; css(round, "--split", split.toFixed(3));
   for (const t of tags) {
-    if (t.id === "cross") { aim = true; cross.style.transform = `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`; continue; }
-    if (t.id === "kick") { kick = true; ring.style.transform = `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`; continue; }
-    if (t.id === "mark") { if (auto.cut && key === "eye") { const x = clamp(t.x * 100, 14, 86); setCut(cutAt + (x - cutAt) * (Math.abs(x - cutAt) > 25 || still ? 1 : .12)); } continue; }
+    if (t.id === "cross") { aim = true; css(cross, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
+    if (t.id === "kick") { kick = true; css(ring, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
+    if (t.id === "mark") { if (auto.cut && key === "eye") { const x = clamp(t.x * 100, 14, 86); const d = Math.abs(x - cutAt); setCut(cutAt + (x - cutAt) * (d > 25 || d < .01 || still ? 1 : .12)); } continue; }
     const p = /^p\d$/.test(t.id) ? SURE[+t.id[1]] : -1; if (t.x < .02 || t.x > .98 || t.y < .08 || t.y > .97) continue; seen.add(t.id); let e = spots.get(t.id); if (!e) { e = h("span"); $("#tags").append(e); spots.set(t.id, e); }
-    const [text, c] = p >= 0 ? [p + " %", p > 89 ? "sum hot" : "sum"] : WORDS[t.id](t); if (e.textContent !== text) e.textContent = text; if (e.className !== c) e.className = c; if (t.id === "hit") { const left = t.x > .7; e.style.transform = `translate(${(t.x * w + (left ? -46 : 46)).toFixed(1)}px, ${(t.y * v).toFixed(1)}px) translate(${left ? -100 : 0}%, -50%)`; e.style.opacity = 1; continue; } e.style.transform = `translate(${clamp(t.x * w, e.offsetWidth / 2 + 12, w - e.offsetWidth / 2 - 12).toFixed(1)}px, ${Math.max(t.y * v, 108).toFixed(1)}px) translate(-50%, -100%)`; e.style.opacity = 1;
+    const [text, c] = p >= 0 ? [p + " %", p > 89 ? "sum hot" : "sum"] : WORDS[t.id](t); if (e.textContent !== text || e.className !== c) { e.textContent = text; e.className = c; e.wide = 0; } if (t.id === "hit") { const left = t.x > .7; css(e, "transform", `translate(${(t.x * w + (left ? -46 : 46)).toFixed(1)}px, ${(t.y * v).toFixed(1)}px) translate(${left ? -100 : 0}%, -50%)`); css(e, "opacity", 1); continue; } const half = (e.wide ||= e.offsetWidth) / 2 + 12; css(e, "transform", `translate(${clamp(t.x * w, half, w - half).toFixed(1)}px, ${Math.max(t.y * v, 108).toFixed(1)}px) translate(-50%, -100%)`); css(e, "opacity", 1);
   }
-hud(key); cross.style.opacity = aim ? 1 : 0; ring.style.opacity = kick ? 1 : 0; for (const [k, e] of spots) if (!seen.has(k)) e.style.opacity = 0; if (head && W) head.style.setProperty("--t", clamp((W.time - chase.a) / (chase.b - chase.a)) * 100 + "%");
+  hud(key); css(cross, "opacity", aim ? 1 : 0); css(ring, "opacity", kick ? 1 : 0); for (const [k, e] of spots) if (!seen.has(k)) css(e, "opacity", 0); if (head && W) css(head, "--t", clamp((W.time - chase.a) / (chase.b - chase.a)) * 100 + "%");
 }
 
 // what the game shows by itself: who is left and how long the bomb still ticks
@@ -67,7 +71,7 @@ let told = ""; function hud(key) {
 }
 
 // ---------- the stops ----------
-let cutAt = 88; function setCut(x) { cutAt = x; const c = $("#cmp"); c.style.setProperty("--x", x + "%"); $("#cut").value = x; c.dataset.l = x > 22 ? "1" : ""; c.dataset.r = x < 80 ? "1" : ""; W?.cut(x / 100); }
+let cutAt = NaN; function setCut(x) { if (x === cutAt) return; cutAt = x; const c = $("#cmp"); c.style.setProperty("--x", x + "%"); $("#cut").value = x; c.dataset.l = x > 22 ? "1" : ""; c.dataset.r = x < 80 ? "1" : ""; W?.cut(x / 100); }
 function slider() {
   const c = $("#cmp"), r = $("#cut"); let hand = "", at = null, smoke = false, fire = 0; r.oninput = () => { auto.cut = false; setCut(+r.value); };
   const slide = e => { auto.cut = false; const b = c.getBoundingClientRect(); setCut(clamp((e.clientX - b.left) / b.width) * 100); }, shot = () => W?.shoot(at.clientX / $('#sky').clientWidth, at.clientY / $("#sky").clientHeight), end = () => { hand = ""; clearInterval(fire); };
