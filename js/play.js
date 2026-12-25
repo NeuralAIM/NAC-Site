@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js";
-import {st, act, login, passed, store} from "./api.js";
-import {friends, since, left} from "./app.js";
-import {modes, modesOn, modeOf, modeName} from "./data.js";
-import {line, teamHead, report} from "./match.js";
-import {lately} from "./table.js";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?f13fac99";
+import {st, act, login, passed, store} from "./api.js?f13fac99";
+import {friends, since, left} from "./app.js?f13fac99";
+import {modes, modesOn, modeOf, modeName} from "./data.js?f13fac99";
+import {line, teamHead, report} from "./match.js?f13fac99";
+import {lately} from "./table.js?f13fac99";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // is it on, for the player himself; the server lets nobody in without it
