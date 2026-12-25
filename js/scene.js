@@ -1,5 +1,5 @@
 // The scene of the viewer of the panel (analyzer/nac/static/scene.js), cut down to what the first page needs and with a few things of its own: a shifted picture, a person who falls apart into cubes, a map that builds itself. The map as it looks in the game with the light of the game (tools_ext/mapview, file NMV2) or only its solid walls (tools_ext/mapgeo), people and weapons (people.js), smoke, fire, shots. Units and axes are those of the game (z up).
-import {unpacked} from "./files.js?7369ed65";
+import {unpacked} from "./files.js?9c2f15a8";
 export const Scene = (() => {
   let lutTex, gl, P = {}, cam = null, walls = null, view = null, man = null, grid = null, sky = null, fxTex, fxBuf, fxVao, bonesTex, shTex, shFbo, white, triVao, high = true, drawn = 0, tris = 0;
   let SH = 2048; const D2R = Math.PI / 180, SR = 900, HALF = .5, ROWS = 64, BW = 384;

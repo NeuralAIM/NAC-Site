@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?7369ed65";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?7369ed65";
-import {modeName} from "./data.js?7369ed65";
-const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?7369ed65"), match: () => import("./match.js?7369ed65"), player: () => import("./player.js?7369ed65"), lists: () => import("./lists.js?7369ed65"), text: () => import("./text.js?7369ed65"), nick: () => import("./nick.js?7369ed65")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?9c2f15a8";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?9c2f15a8";
+import {modeName} from "./data.js?9c2f15a8";
+const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?9c2f15a8"), match: () => import("./match.js?9c2f15a8"), player: () => import("./player.js?9c2f15a8"), lists: () => import("./lists.js?9c2f15a8"), text: () => import("./text.js?9c2f15a8"), nick: () => import("./nick.js?9c2f15a8")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let over = null, was = null;      // the match that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
