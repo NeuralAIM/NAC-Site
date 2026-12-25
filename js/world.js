@@ -1,9 +1,9 @@
 // The world behind the first page: one round on Mirage, seen by the honest player who holds the place A and is left alone against two. Drawn by the engine of our match viewer (scene.js, people.js). The camera is in his eyes; it leaves him only to show something and comes back.
 // Files are made by tools/site_assets: a/round.bin (the recording of the round, stage.py: the jump of the aim is staged), a/mirage1.bin (what of the map the first screen shows), a/mirage2.bin (the rest of it), a/crew.bin (people, weapons, movements), a/asks.bin (what needs the walls, counted beforehand).
-import {unpacked, whole} from "./files.js?5e400a17";
-import {fog} from "./smoke.js?5e400a17";
-import {Scene, built} from "./scene.js?5e400a17";
-import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?5e400a17";
+import {unpacked, whole} from "./files.js?736b51d4";
+import {fog} from "./smoke.js?736b51d4";
+import {Scene, built} from "./scene.js?736b51d4";
+import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?736b51d4";
 const D2R = Math.PI / 180, mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const ORANGE = [255, 122, 40], BLUE = [96, 158, 255], WHITE = [246, 247, 248], rgba = (c, a) => `rgba(${c},${a.toFixed(3)})`, lin = (c, k = 1) => c.map(x => (x / 255) ** 2 * k), ATTACK = lin(ORANGE), DEFEND = lin(BLUE);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = v => Math.hypot(v[0], v[1], v[2]), step = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], way = (a, t) => [Math.cos(t * D2R) * Math.cos(a * D2R), Math.cos(t * D2R) * Math.sin(a * D2R), -Math.sin(t * D2R)], look2 = (a, b) => [Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R, Math.atan2(a[2] - b[2], Math.hypot(b[0] - a[0], b[1] - a[1])) / D2R];
@@ -29,7 +29,7 @@ export async function world(canvas, {small, still, ready, moved, held, lost}) {
   const [H, A] = await gz("a/round.bin").then(pack);
 
   // ---------- what looks for walls was counted beforehand: falling bodies, places of bullets, shapes of smoke ----------
-  const name = q => q.kind + (q.kind === "rays" ? q.list.length + ":" + [...q.list.slice(0, 6)].map(x => x.toFixed(1)).join() : q.kind === "fall" ? [...q.P.slice(0, 3)].map(x => x.toFixed(0)).join() : q.at.map(x => x.toFixed(0)).join());
+  const name = q => q.kind + (q.kind === "rays" ? q.list.length + ":" + [...q.list.slice(0, 6)].map(x => x.toFixed(1)).join() : q.kind === "fall" ? [q.P[3], q.P[7], q.P[11]].map(x => x.toFixed(0)).join() : q.at.map(x => x.toFixed(0)).join());
   let told = null; const known0 = gz("a/asks.bin").then(b => { const [h, D] = pack(b), open = v => Array.isArray(v) ? v.map(open) : v && typeof v === "object" ? v.$ ? D[v.$].d : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, open(x)])) : v; told = new Map(h.list.map(([k, v]) => [k, open(v)])); }).catch(() => told = new Map()), ask = q => known0.then(() => { const v = told.get(name(q)); return v === undefined ? null : v; });
   play(H, A, ask);
 
