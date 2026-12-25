@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<title>NAC. CS2, где читы теряют смысл</title>
+<meta name="description" content="Площадка для матчей в CS2. Туман войны на сервере, процент чита у каждого игрока, античит на компьютере по желанию, Windows и Linux.">
+<meta name="theme-color" content="#0a0b0c">
+<meta property="og:title" content="NAC. CS2, где читы теряют смысл"><meta property="og:description" content="Туман войны на сервере, процент чита у каждого игрока, античит на компьютере по желанию, Windows и Linux."><meta property="og:type" content="website"><meta property="og:image" content="https://aimbot.pro/a/poster.webp">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="a/wide.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="a/text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/land.css"><link rel="stylesheet" href="css/app.css">
+<script src="config.js"></script><script src="js/first.js"></script>
+<script type="module" src="js/main.js"></script><link rel="modulepreload" href="js/ui.js"><link rel="modulepreload" href="js/api.js"><link rel="modulepreload" href="js/land.js">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<div id="land">
+  <div id="sky" aria-hidden="true"><canvas id="world"></canvas><canvas id="ink"></canvas><i class="shade l"></i><i class="shade d"></i><i class="shade t"></i></div><div id="tags" aria-hidden="true"></div><div id="hud" aria-hidden="true"><b class="ct"></b><span class="bomb"></span><b class="t"></b></div>
+  <header id="head">
+    <a class="logo" href="#/" aria-label="NAC, на первую страницу"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="disc" d="M17 5a11 11 0 0 0 0 22z"/><path class="wall" d="M20 3h4v26h-4z"/></svg><b>NAC</b></a>
+    <nav aria-label="Разделы"><a href="#/top">Рейтинг</a><a href="#/matches">Матчи</a><a href="#/rules">Правила</a></nav>
+    <button class="btn enter" type="button"></button>
+  </header>
+  <main id="main">
+    <section id="hero" class="scene" data-cam="hero">
+      <div class="say">
+        <h1>CS2, где читы теряют смысл</h1>
+        <ul class="plus" id="plus"></ul>
+        <div class="acts"><button class="btn go big enter" type="button">Войти через Steam</button><a class="btn big glass" href="#round" data-jump>Посмотреть в деле</a></div>
+      </div>
+      <div class="legend"><span class="clock" id="clock">0:00</span><span>Ваш раунд на Mirage</span><i class="t"></i><span>атака<b id="left-t"></b></span><i class="ct"></i><span>защита<b id="left-ct"></b></span></div>
+    </section>
+
+    <section id="round" class="stage" data-cam="plan" aria-labelledby="round-h">
+      <div class="stick"><div class="say">
+        <h2 id="round-h">Туман войны</h2>
+        <p>Один и тот же момент глазами чита. На обычном сервере он показывает всех сквозь стены. У нас компьютер не знает о соперниках, которых вы не можете увидеть, и показать ему некого.</p>
+      </div>
+      <div class="caps" aria-hidden="true"><div class="cap"><b>Обычный сервер</b><span id="all"></span></div><div class="cap nac"><b>NAC</b><span id="few"></span></div></div></div>
+    </section>
+
+    <section id="walls" class="stage" data-cam="eye" aria-labelledby="walls-h">
+      <div class="stick">
+        <div class="cmp" id="cmp">
+          <span class="tag l">Обычный сервер<em>, чит включён</em></span><span class="tag r">NAC<em>, чит включён</em></span>
+          <span class="edge" aria-hidden="true"></span><button class="grip" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
+          <input id="cut" type="range" min="0" max="100" step="0.5" value="88" aria-label="Сравнить обычный сервер и NAC">
+        </div>
+        <div class="say"><h2 id="walls-h">Чит включён. Рисовать некого</h2><p>Врага, которого не видно, сервер вам не присылает.</p><div class="tools" id="tools"></div></div>
+      </div>
+    </section>
+
+    <section id="hunt" class="stage" data-cam="hunt" aria-labelledby="hunt-h">
+      <div class="stick"><div class="say">
+        <h2 id="hunt-h">Читера выдают движения</h2>
+        <p>Нейросеть смотрит каждый бой каждого игрока. Рывок прицела она заметит сама, жалоба не нужна.</p>
+        <div id="view"></div>
+      </div><div class="reel" id="reel" aria-hidden="true"></div></div>
+    </section>
+
+    <section id="win" class="stage" data-cam="win" aria-labelledby="win-h">
+      <div class="stick"><div class="say">
+        <h2 id="win-h">Чит ему не помог</h2>
+        <p>Читер вышел на вас, не зная, где вы: сервер ему этого не прислал. Перестрелку решила стрельба, а не программа.</p>
+      </div></div>
+    </section>
+
+    <section id="duel" class="stage" data-cam="duel" aria-labelledby="duel-h">
+      <div class="stick"><div class="say">
+        <h2 id="duel-h">Читер виден сразу после матча</h2>
+        <p>Нейросеть пересмотрела все его бои и посчитала, насколько похоже, что прицел вёл чит. Жаловаться и ждать недели не нужно.</p>
+      </div></div>
+    </section>
+
+    <section id="back" class="stage" data-cam="back" aria-labelledby="back-h">
+      <div class="stick"><div class="say">
+        <h2 id="back-h">Процент есть у каждого</h2>
+        <p>Он стоит в таблице матча рядом с игроком. Это оценка нейросети, банов по ней пока нет.</p>
+      </div></div>
+    </section>
+
+    <section id="mine" class="stage" data-cam="me" aria-labelledby="mine-h">
+      <div class="stick"><div class="say">
+        <h2 id="mine-h">Античит на компьютере по желанию</h2>
+        <p>Туман войны и нейросеть работают на сервере, поэтому играть можно без него. Поставите, и уровень доверия будет выше.</p>
+        <div id="trust"></div>
+        <ul class="plus" id="open"></ul>
+      </div></div>
+    </section>
+
+    <section id="begin" class="scene" data-cam="end" aria-labelledby="begin-h">
+      <div class="versus">
+        <h2>Чем это отличается от обычного сервера</h2>
+        <table>
+          <thead><tr><td></td><th scope="col">Обычный сервер</th><th scope="col">NAC</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Враг за стеной</th><td>Компьютер знает, где он, и чит его рисует</td><td>Сервер его не присылает, рисовать некого</td></tr>
+            <tr><th scope="row">Аимбот</th><td>Жалоба и ожидание</td><td>Процент чита у каждого сразу после матча</td></tr>
+            <tr><th scope="row">Кто-то не пришёл</th><td>Играете в меньшинстве</td><td>Матч отменён, очки на месте</td></tr>
+            <tr><th scope="row">Кто-то вылетел</th><td>Игра идёт дальше без него</td><td>Игра встаёт на паузу</td></tr>
+            <tr><th scope="row">Рейтинг</th><td>Обычно нет</td><td>Калибровка и новый сезон каждый месяц</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="say">
+        <h2 id="begin-h">Войти и нажать «Найти матч»</h2>
+        <div class="acts"><button class="btn go big enter" type="button">Войти через Steam</button></div>
+        <p id="modes"></p>
+      </div>
+      <div class="faq">
+        <details><summary>А если нейросеть ошибётся?</summary><p>Процент это оценка, и банов по ней пока нет. Один удачный бой её не поднимет: нейросеть считает все бои матча. Если боёв было мало, вместо числа стоит «мало данных».</p></details>
+        <details><summary>Что узнаёт программа, если её поставить?</summary><p>Движение, кнопки и колесо мыши, клавиши движения, прыжка, приседания и перезарядки, только пока открыта игра. Об остальных клавишах знает лишь то, что какая-то нажата. Экран, файлы, переписку и другие программы она не смотрит. <a href="#/rules/data">Полный список</a></p></details>
+        <details><summary>Что будет, если выйти из матча?</summary><p>Поиск закроется на 5 минут, за следующий раз на 30, потом на 2 часа и на сутки. Считаются последние семь дней.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><span>NAC, NeuralAntiCheat</span><a href="#/rules">Правила</a><a href="#/rules/data">Какие данные собираем</a><span>Не связаны с Valve и Steam</span></footer>
+</div>
+<div id="app" hidden></div>
+<noscript><p class="nojs">Для входа, матчей и рейтинга нужен JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,26 @@
+// The rating of everybody and the list of all matches.
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js";
+import {table, who, rank} from "./table.js";
+import {st} from "./api.js";
+import {need, modesOn, modeName} from "./data.js";
+let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {};      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
+const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": "Назад", disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", `${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": "Дальше", disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
+export function view([name], again) {
+  const top = name === "top", on = modesOn(), k = top ? "top" : "matches"; if (top && !on.some(m => m.id === mode.top)) mode.top = on[0]?.id || ""; const pick = v => { mode[k] = v; page[k] = 1; again(); };
+  const old = !st.info?.modes, c = need(`${k}?page=${page[k]}${mode[k] && !old ? "&mode=" + mode[k] : ""}${top && season ? "&season=" + season : ""}`, again, 30), d = c.d; if (top && d?.now) { about[mode.top] = d; if (season && d.season !== season) season = 0; } const A = top && about[mode.top], head = h("header.head", {"data-k": "head"}, h("div", h("h1", top ? "Рейтинг" : "Матчи"), A ? chosen(A, again) : null), on.length > 1 ? choice("Режим", [...(top ? [] : [["", "Все"]]), ...on.map(m => [m.id, m.name || modeName(m.id)])], mode[k], pick) : null), t = top ? "Рейтинг" : "Матчи";
+  if (!d) return [t, head, c.e ? empty("Список не открылся", c.e.message) : h("div.wait")]; return [t, head, ...(top ? best(d, again) : played(d, on.length > 1 && !mode.matches)), pages(k, d, again)];
+}
+// which season the list is of, and how long this one goes on
+function chosen(A, again) {
+  const days = Math.ceil((A.ends - Date.now() / 1000) / 86400); return h("p.season", A.seasons.length ? h("select", {"data-k": mode.top + A.now + A.seasons, "aria-label": "Сезон", onchange: e => { season = +e.target.value; page.top = 1; again(); }}, [A.now, ...A.seasons].map(s => h("option", {value: s === A.now ? 0 : s, selected: s === (season || A.now)}, seasonName(s)))) : h("b", seasonName(A.now)),
+    h("span", season ? "сезон закончен" : days > 1 ? "до конца сезона " + many(days, "день", "дня", "дней") : "последний день сезона"));
+}
+function best(d, again) {
+  if (!d.players.length) return [empty("Пока пусто", "Сюда попадают после калибровки. Первое место свободно.", h("a.btn", {href: "#/rules/season"}, "Как это устроено"))]; const me = st.S?.me.id, part = p => Math.round(100 * p.wins / Math.max(1, p.games));
+  return [table([rank, {s: "Матчи", t: "Сыграно матчей", f: p => p.games}, {s: "Победы", t: "Выиграно матчей", f: p => p.wins}, {s: "Победы %", t: "Доля побед", f: part, v: p => part(p) + "%"}], d.players, {key: "top", again, cls: p => p.id === me ? "a" : "", who: p => h("div.placed", h("span", {class: "pl p" + p.place}, p.place), who(p, me))})];
+}
+const side = (l, m, i) => h("span", {class: "sd " + (m.won === i + 1 ? "w" : ""), title: l.join(", ")}, l[0] || "", l.length > 1 ? h("small", ` и ещё ${l.length - 1}`) : null);
+function played(d, names) {
+  if (!d.matches.length) return [empty("Матчей пока нет")];
+  return [table([names ? {s: "Режим", v: m => modeName(m.mode)} : null, {s: "Команда 1", c: "t1", v: m => side(m.names?.[0] || [], m, 0)}, {s: "Счёт", c: "sco", v: m => h("span", h("b", {class: m.won === 1 ? "w" : ""}, m.score[0]), " : ", h("b", {class: m.won === 2 ? "w" : ""}, m.score[1]))}, {s: "Команда 2", v: m => side(m.names?.[1] || [], m, 1)}, {s: "Когда", c: "dim", v: m => when(m.t)}, {s: "", v: m => m.cheater ? h("span.badge.bad", "был читер") : m.marked ? h("span.badge.sus", {title: "Так считает нейросеть, она может ошибаться"}, "с читом") : h("span")}].filter(Boolean), d.matches, {key: "matches", first: "Карта", cls: () => "open", who: m => h("a.mp", {href: "#/match/" + m.id}, pic(m.map), h("b", mapName(m.map)))})];
+}

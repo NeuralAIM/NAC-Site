@@ -1,0 +1,71 @@
+// The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js";
+import {modeName} from "./data.js";
+const PAGES = {play: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js"), match: () => import("./match.js"), player: () => import("./player.js"), lists: () => import("./lists.js"), text: () => import("./text.js"), nick: () => import("./nick.js")};
+const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
+let over = null, was = null;      // the match that has just ended; the one that was on
+let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
+const $ = q => root.querySelector(q);
+
+export function show(p) {
+  if (!root) build(); on = true; if (p[0] === "party") { join(p[1]); return; } path = PAGES[p[0]] ? p : ["play"]; drawer = false; draw(); const m = $("#page"); if (document.activeElement && document.activeElement !== document.body && !m.contains(document.activeElement)) m.focus({preventScroll: true});
+  if (!st.info) info().then(draw); clearInterval(asking); asking = setInterval(() => { if (on && !document.hidden && path[0] === "play") info().then(draw); }, 15000); clearInterval(ticking); ticking = setInterval(() => { if (on && !document.hidden && (st.S?.room || since() !== null)) draw(); }, 500);
+}
+export function leave() { on = false; clearInterval(ticking); clearInterval(asking); }
+async function join(code) {      // a link of a party: first the login, then in
+  if (!st.token) { path = ["play"]; history.replaceState(null, "", "#/party/" + encodeURIComponent(code)); draw(); return; } history.replaceState(null, "", "#/play"); path = ["play"]; draw(); await act("party/join", {v: code}, "Вы в группе"); draw();
+}
+export const since = () => st.S?.party && st.S.party.since !== null && st.S.party.since !== undefined ? st.S.party.since + passed() : null, left = r => Math.max(0, r.left - passed());
+
+function build() {
+  root = document.getElementById("app"); root.append(h("a.bar-logo", {href: "#/play", "aria-label": "NAC"}, mark(), h("b", "NAC")), h("nav#rail", {"aria-label": "Разделы"}), h("main#page", {tabindex: -1}), h("aside#side", {"aria-label": "Друзья"}), h("div#now")); onState(draw);
+  addEventListener("keydown", e => { if (e.key === "Escape" && drawer) { drawer = false; draw(); } });
+}
+export function friends(x = true) { drawer = x; draw(); if (x) $("#side input")?.focus({preventScroll: true}); }
+
+export function draw() {
+  if (!root || !on) return; if (ended()) return; const S = st.S, here = path[0], mine = here === "me" || here === "player" && path[1] === S?.me.id, news = S ? S.asks.length + S.invites.length : 0;
+  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": "NAC, на первую страницу"}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === here) ? "page" : null}, icon(i), h("span", t))),
+    st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", "Друзья"), news ? h("i.dot", {role: "img", "aria-label": `Новых: ${news}`}, news) : null) : null,
+    st.token ? h("button.out", {type: "button", "data-k": "out", onclick: logout}, icon("out"), h("span", "Выйти")) : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", "Войти"))]);
+  root.classList.toggle("drawer", drawer); root.classList.toggle("guest", !st.token);
+  const naming = !!S?.me.ask && !S.room, n = naming ? "nick" : PAGES[here], m = LOADED[n]; root.classList.toggle("naming", naming);      // the first visit: how the others will see him, then the page he wanted
+  if (m) { const [t, ...body] = [m.view(path, draw)].flat(1); kids($("#page"), body); $("#page").dataset.at = naming ? n : here; title = t; } else { kids($("#page"), [h("div.wait", {"data-k": "wait"})]); LOAD[n]().then(x => { LOADED[n] = x; draw(); }, e => { console.error(e); kids($("#page"), [empty("Страница не открылась", "Проверьте интернет и обновите её.")]); }); }
+  side(); now(); asked(); document.title = (S?.room?.phase === "accept" && !S.room.me ? "Матч найден! " : "") + (title ? title + ", NAC" : "NAC");
+}
+
+// a match that has ended shows its results at once; who is on another page gets a line that leads there
+function ended() {
+  const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done") return false;
+  if (path[0] === "play") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || +path[1] !== id) over = id; return false;
+}
+
+// ---------- what goes on while another page is open ----------
+function now() {
+  const r = st.S?.room, t = since(), there = path[0] === "play"; kids($("#now"), [st.off ? h("p.off", {"data-k": "off", role: "status"}, "Нет связи с площадкой. Пробуем снова") : null, over && !r ? h("a.go-on", {"data-k": "over", href: "#/match/" + over, onclick: () => { over = null; }}, icon("flag"), h("span", "Матч окончен, посмотреть итоги"), icon("right")) : null, there || !(r && r.phase !== "accept" || t !== null) ? null : h("a.go-on", {"data-k": "on", href: "#/play"}, h("i.live"), r ? h("span", {veto: "Идёт выбор карты", start: "Сервер готовится", live: `Ваш матч, ${r.score.join(":")}`}[r.phase] || "Ваш матч") : h("span", "Ищем матч, " + clock(t)), icon("right"))]);
+}
+
+// ---------- the match is found ----------
+let ask = null, sound = null, rang = 0; const bell = () => { try { sound = sound || new AudioContext(); const t = sound.currentTime; [[0, 523], [.16, 784], [.32, 1047]].forEach(([d, f]) => { const o = sound.createOscillator(), g = sound.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .5); o.connect(g).connect(sound.destination); o.start(t + d); o.stop(t + d + .55); }); } catch { } };
+addEventListener("pointerdown", () => { try { sound = sound || new AudioContext(); sound.resume(); } catch { } }, {once: true});
+function asked() {
+  const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
+  if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 5000) { rang = performance.now(); bell(); }
+  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Вы приняли. Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
+}
+
+// ---------- friends ----------
+let hunt = 0; function search(v) { word = v; clearTimeout(hunt); if (v.trim().length < 2) { found = null; return draw(); } hunt = setTimeout(async () => { try { const d = await api("find?v=" + encodeURIComponent(v.trim())); if (word === v) found = d.players; } catch (e) { found = []; toast(e.message, true); } draw(); }, 280); }
+const man = (p, note, ...b) => h("div.man", {"data-k": p.id, class: p.on === false ? "gone" : ""}, h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", p.name), note ? h("small", {class: p.on && !p.busy ? "here" : ""}, note) : null)), ...b), quick = (i, t, f, go) => h("button", {type: "button", class: "btn sq min" + (go ? " go" : ""), title: t, "aria-label": t, onclick: f}, icon(i));
+function side() {
+  const S = st.S, e = $("#side"); if (!S) return kids(e, []); const inside = new Set(S.party.who.map(p => p.id)), on = S.friends.filter(p => p.on), off = S.friends.filter(p => !p.on);
+  kids(e, [h("header", h("h2", "Друзья"), h("button.btn.sq.quiet.shut", {type: "button", "aria-label": "Закрыть", onclick: () => friends(false)}, icon("x"))), h("label.search", icon("search"), h("input", {type: "search", placeholder: "Найти игрока", "aria-label": "Найти игрока по имени", maxlength: 40, oninput: e => search(e.target.value)})),
+    found ? h("section", {"data-k": "found"}, h("h3", "Нашлось"), found.length ? found.map(p => man(p, null, p.id !== S.me.id && !S.friends.some(f => f.id === p.id) ? quick("plus", "Добавить в друзья", () => act("friend/add", {v: p.id}, "Запрос отправлен")) : null)) : h("p.none", "Такого имени нет")) : null,
+    S.invites.length ? h("section", {"data-k": "inv"}, h("h3", "Зовут играть"), S.invites.map(p => man({...p, on: true}, "ждёт " + Math.ceil(Math.max(0, p.left - passed())) + " с", quick("check", "Пойти", () => act("friend/come", {v: p.id}, "Вы в группе"), true), quick("x", "Отказаться", () => act("friend/stay", {v: p.id}))))) : null,
+    S.asks.length ? h("section", {"data-k": "asks"}, h("h3", "Хотят дружить"), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
+    on.length ? h("section", {"data-k": "on"}, h("h3", `На сайте, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "свободен", inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
+    off.length ? h("section", {"data-k": "off"}, h("h3", "Не на сайте"), off.map(p => man(p, null))) : null,
+    S.friends.length ? null : h("p.none", "Найдите игрока по имени или пришлите ему ссылку на группу."),
+    h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
+}
