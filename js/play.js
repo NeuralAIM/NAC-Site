@@ -1,10 +1,10 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?688b72b9";
-import {st, act, login, passed, store} from "./api.js?688b72b9";
-import {friends, since, left} from "./app.js?688b72b9";
-import {modes, modesOn, modeOf, modeName} from "./data.js?688b72b9";
-import {line, teamHead, report} from "./match.js?688b72b9";
-import {lately} from "./table.js?688b72b9";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?465c164c";
+import {st, act, login, passed, store} from "./api.js?465c164c";
+import {friends, since, left} from "./app.js?465c164c";
+import {modes, modesOn, modeOf, modeName} from "./data.js?465c164c";
+import {line, teamHead, report} from "./match.js?465c164c";
+import {lately} from "./table.js?465c164c";
 let mode = store.get("nac_mode");
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); };      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -69,7 +69,7 @@ function room(S, r, again) {
   const a = r.score[mine], b = r.score[1 - mine], solo = M.size === 1, k = p => r.live?.players?.[p.id];
   const rival = i => { const p = r.teams[i][0], [K, D] = k(p) || []; return solo ? h("a.rival", {href: "#/player/" + p.id, target: "_blank", class: i === mine ? "we" : "they"}, ava(p, "big"), h("span", h("b", p.name, trust(p)), h("small", level(p), p.cal ? h("span", h("span.word", "Калибровка, "), p.cal.join(" из ")) : p.rating), live && K !== undefined ? h("em", many(K, "убийство", "убийства", "убийств")) : null)) : h("div.rival", {class: i === mine ? "we" : "they"}, h("span.pile", r.teams[i].map(p => ava(p))), h("b", i === mine ? "Ваша команда" : "Соперники")); };
   return ["Ваш матч", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " " + r.phase}, h("div.scene-pic", {"data-k": "pic"}, pic(r.map, false)),
-    h("div.board", {"data-k": "board"}, rival(mine), h("div.top", h("small", `${modeName(r.mode)}, ${mapName(r.map)}`), live ? h("p.score", h("b", a), h("i", ":"), h("b", b)) : h("h1", "Готовим сервер"), h("p", !live ? null : r.live?.why || (r.live?.round ? `Раунд ${r.live.round}` : s > 0 ? "Зайти нужно за " + clock(s) : ""))), rival(1 - mine)), stop,
+    h("div.board", {"data-k": "board"}, rival(mine), h("div.top", h("small", `${modeName(r.mode)}, ${mapName(r.map)}`), live ? h("p.score", h("b", a), h("i", ":"), h("b", b)) : [h("h1", {"data-k": "prep"}, "Готовим сервер"), h("div.wait", {"data-k": "wait", role: "status", "aria-label": "Загрузка"})], h("p", !live ? null : r.live?.why || (r.live?.round ? `Раунд ${r.live.round}` : s > 0 ? "Зайти нужно за " + clock(s) : ""))), rival(1 - mine)), stop,
     live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`}, icon("server"), "Зайти на сервер") : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), "Команда для консоли") : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), "Пожаловаться") : null) : null,
     tables(), r.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", "Раунды"), line(r, T, name)) : null)];
 }
