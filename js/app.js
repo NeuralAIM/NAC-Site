@@ -1,11 +1,11 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?08d91475";
-import {st, api, act, onState, passed, login, info, store} from "./api.js?08d91475";
-import {modeName, modeOf, need, forget} from "./data.js?08d91475";
-import {settings} from "./nick.js?08d91475";
-import "./card.js?08d91475";
-import {tr, heard} from "./lang.js?08d91475";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?08d91475"), match: () => import("./match.js?08d91475"), player: () => import("./player.js?08d91475"), lists: () => import("./lists.js?08d91475"), text: () => import("./text.js?08d91475"), nick: () => import("./nick.js?08d91475")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?96749801";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?96749801";
+import {modeName, modeOf, need, forget} from "./data.js?96749801";
+import {settings} from "./nick.js?96749801";
+import "./card.js?96749801";
+import {tr, heard} from "./lang.js?96749801";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?96749801"), match: () => import("./match.js?96749801"), player: () => import("./player.js?96749801"), lists: () => import("./lists.js?96749801"), text: () => import("./text.js?96749801"), nick: () => import("./nick.js?96749801")};
 const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -69,14 +69,13 @@ function now() {
 }
 
 // ---------- the match is found ----------
-let ask = null, sound = null, tune = null, rang = 0; const speaker = () => { sound = sound || new AudioContext(); tune = tune || fetch("a/found.mp3?2").then(r => r.arrayBuffer()).then(b => sound.decodeAudioData(b)); tune.catch(() => { tune = null; }); return tune; };      // tools/site_assets/found.py
-// one sound at a time and in one window only. Before the first click the browser holds sounds back and would then play all of them at once: such a one is left out
-const bell = async (loud = .5, key = "nac-rang") => { try { const b = await speaker(); if (sound.state !== "running" || Math.abs(Date.now() - (+localStorage.getItem(key) || 0)) < 7000) return; localStorage.setItem(key, Date.now()); const s = sound.createBufferSource(), g = sound.createGain(); g.gain.value = loud; s.buffer = b; s.connect(g).connect(sound.destination); s.start(); } catch { } };
+let ask = null, sound = null, tune = null; const speaker = () => { sound = sound || new AudioContext(); tune = tune || fetch("a/found.mp3?2").then(r => r.arrayBuffer()).then(b => sound.decodeAudioData(b)); tune.catch(() => { tune = null; }); return tune; };      // tools/site_assets/found.py
+// one sound for every match that is found, in one window only and never again for the same one. Before the first click the browser holds sounds back: such a one is left out
+let rang = 0; const bell = async id => { if (rang === id) return; rang = id; try { const b = await speaker(); if (sound.state !== "running" || localStorage.getItem("nac-rang") === String(id)) return; localStorage.setItem("nac-rang", id); const s = sound.createBufferSource(), g = sound.createGain(); g.gain.value = .5; s.buffer = b; s.connect(g).connect(sound.destination); s.start(); } catch { } };
 addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch { } }, {once: true});
-let mine = false; const turned = () => { const r = st.S?.room, on = r?.phase === "veto" && r.cap[r.turn] === st.S.me.id; if (on && !mine) bell(.3, "nac-turn"); mine = on; };      // his turn to take a map away
 function asked() {
-  turned(); const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
-  if (!ask) { ask = h("dialog.found", {"aria-label": tr("Матч найден"), oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
+  const r = st.S?.room; if (r && (r.phase === "accept" || r.phase === "veto")) bell(r.id); if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
+  if (!ask) { ask = h("dialog.found", {"aria-label": tr("Матч найден"), oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); }
   const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", tr("Матч найден")), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": tr`Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), tr("Ждём остальных")) : r.auto && st.S.client?.on ? h("p.ok", tr("Принимаем автоматически")) : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", tr(st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client")) : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, tr("Принять"))]);
 }
 

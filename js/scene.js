@@ -1,5 +1,5 @@
 // The scene of the viewer of the panel (analyzer/nac/static/scene.js), cut down to what the first page needs and with a few things of its own: a shifted picture, a person who falls apart into cubes, a map that builds itself. The map as it looks in the game with the light of the game (tools_ext/mapview, file NMV2) or only its solid walls (tools_ext/mapgeo), people and weapons (people.js), smoke, fire, shots. Units and axes are those of the game (z up).
-import {opened} from "./files.js?08d91475";
+import {opened} from "./files.js?96749801";
 // [vertex shader, fragment shader, names of the attributes] -> programs with the places of their uniforms (p.u). The driver builds all of them side by side; who asks for a result too early stops the page
 export async function built(gl, list) {
   const K = gl.getExtension("KHR_parallel_shader_compile"), all = list.map(([vs, fs, at = []]) => { const p = gl.createProgram(), l = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); return x; }); at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); return [p, l]; });
