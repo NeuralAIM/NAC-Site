@@ -1,13 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?3f7499e9";
-import {st, api, act, login, passed, store} from "./api.js?3f7499e9";
-import {friends, since, left} from "./app.js?3f7499e9";
-import {modes, modesOn, modeOf, modeName} from "./data.js?3f7499e9";
-import {line, teamHead, report} from "./match.js?3f7499e9";
-import {lately} from "./table.js?3f7499e9";
-import {talk} from "./chat.js?3f7499e9";
-import {find} from "./find.js?3f7499e9";
-import {tr, heard, plural, low, high} from "./lang.js?3f7499e9";
+import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?a9f6ec57";
+import {st, api, act, login, passed, store} from "./api.js?a9f6ec57";
+import {friends, since, left} from "./app.js?a9f6ec57";
+import {modes, modesOn, modeOf, modeName} from "./data.js?a9f6ec57";
+import {line, teamHead, report} from "./match.js?a9f6ec57";
+import {lately} from "./table.js?a9f6ec57";
+import {talk} from "./chat.js?a9f6ec57";
+import {find} from "./find.js?a9f6ec57";
+import {tr, heard, plural, low, high} from "./lang.js?a9f6ec57";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // the old program has gone and the new one is not back yet: some seconds in which he has nothing to do

@@ -1,6 +1,6 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?3f7499e9";
-import {tr} from "./lang.js?3f7499e9";
+import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?a9f6ec57";
+import {tr} from "./lang.js?a9f6ec57";
 const sorts = new Map();      // table -> [column, direction]
 
 // cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
