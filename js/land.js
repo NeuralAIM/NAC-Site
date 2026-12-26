@@ -1,7 +1,7 @@
 // The first page: one flight through one round. The camera follows the scroll, every stop shows one thing that an ordinary server does not have.
-import {h, kids, choice, icon, steamIcon} from "./ui.js?96a68e07";
-import {login, st} from "./api.js?96a68e07";
-import {file, progress} from "./files.js?96a68e07";
+import {h, kids, choice, icon, steamIcon} from "./ui.js?623f9d51";
+import {login, st} from "./api.js?623f9d51";
+import {file, progress} from "./files.js?623f9d51";
 const $ = q => document.querySelector(q), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, small = matchMedia("(max-width: 700px), (max-height: 500px) and (pointer: coarse)").matches || (navigator.deviceMemory || 8) <= 2;
 let W = null, on = false, built = false, keys = [], loop = 0; const TALL = matchMedia("(max-width: 700px), (max-width: 1100px) and (orientation: portrait)");
@@ -23,7 +23,7 @@ function build() {
   // The files start at once, the words are painted next, and only then the picture opens: to start the graphics alone can take the browser a third of a second
   const flat = () => $("#land").classList.add("flat"), painted = new Promise(f => { requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 400); }), go = async () => {
     const e = small ? "_s.bin" : ".bin"; file("a/mirage1" + e); file("a/round.bin"); file("a/asks.bin"); file("a/crew" + e, "a/mirage1" + e); file("a/mirage2" + e, "a/crew" + e); progress(x => { $("#load b").textContent = Math.floor(x * 99) + " %"; $("#load").style.setProperty("--k", x); }); $("#load").classList.add("on");
-    try { const m = await import("./world.js?96a68e07"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
+    try { const m = await import("./world.js?623f9d51"); await painted; const w = W = await m.world($("#world"), {small, still, ready: () => { $("#land").classList.add("mapped"); $("#sky").classList.add("on"); }, moved: labels, held: x => $("#land").classList.toggle("held", x), lost: flat}); if (!w) return flat(); W.run(on); W.cut(cutAt / 100); reel(); scroll(); } catch (e) { console.warn(e); flat(); } };
   if (navigator.connection?.saveData) flat(); else go();
 }
 const css = (e, n, v) => { const o = e.was ||= {}; if (o[n] !== v) { o[n] = v; e.style.setProperty(n, v); } }, say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
@@ -50,15 +50,16 @@ function tick() {
 }
 
 // ---------- words that stand beside people ----------
-const round = $("#round"), spots = new Map(), SURE = [1, 3, 2, 6, 1, 4, 2, 8, 3, 97]; let head = null, chase = {a: 0, b: 1};
+const round = $("#round"), spots = new Map(), SURE = [1, 1, 2, 1, 1, 3, 1, 1, 2, 97]; let head = null, chase = {a: 0, b: 1};
 const cross = h("i.cross"), ring = h("i.kick"), WORDS = {jump: () => ["Подозрительный момент", "hot"], came: () => ["Вышел из-за стены, сервер его прислал", "small"], me1: () => ["Вы", "small"], cheat: () => ["Читер", "small"], prey: () => ["Ваш напарник", "small"], you: () => ["Вы", "small"], youb: () => ["Вы", "small"], star: () => ["С читом: 97 %", "hot"]};
 function labels(near, tags, key, split) {
   const seen = new Set(), w = SW, v = SH; let aim = false, kick = false; css(round, "--split", split.toFixed(3));
+  const text1 = key === "back" ? $("#back .say")?.getBoundingClientRect() : null;      // no percent under the words of the scene
   for (const t of tags) {
     if (t.id === "cross") { aim = true; css(cross, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
     if (t.id === "kick") { kick = true; css(ring, "transform", `translate(${(t.x * w).toFixed(1)}px, ${(t.y * v).toFixed(1)}px)`); continue; }
     if (t.id === "mark") { if (key === "eye") { const s = keys.find(k => k.cam === "eye"), x = clamp(t.x * 100 + 30 * (.5 - smooth((scrollY - s.a) / (s.b - s.a) * 1.5 - .25)), 8, 92); const d = Math.abs(x - cutAt); setCut(cutAt + (x - cutAt) * (d > 25 || d < .01 || still ? 1 : .12)); } continue; }
-    const p = /^p\d$/.test(t.id) ? SURE[+t.id[1]] : -1; if (t.x < .02 || t.x > .98 || t.y < .08 || t.y > .97) continue; seen.add(t.id); let e = spots.get(t.id); if (!e) { e = h("span"); $("#tags").append(e); spots.set(t.id, e); }
+    const p = /^p\d$/.test(t.id) ? SURE[+t.id[1]] : -1; if (t.x < .02 || t.x > .98 || t.y < .08 || t.y > .97 || text1 && p >= 0 && t.x * w > text1.left - 40 && t.x * w < text1.right + 40 && t.y * v > text1.top - 8 && t.y * v < text1.bottom + 44) continue; seen.add(t.id); let e = spots.get(t.id); if (!e) { e = h("span"); $("#tags").append(e); spots.set(t.id, e); }
     const [text, c] = p >= 0 ? [p + " %", p > 89 ? "sum hot" : "sum"] : WORDS[t.id](t); if (e.textContent !== text || e.className !== c) { e.textContent = text; e.className = c; e.wide = 0; } if (t.id === "hit") { const left = t.x > .7; css(e, "transform", `translate(${(t.x * w + (left ? -46 : 46)).toFixed(1)}px, ${(t.y * v).toFixed(1)}px) translate(${left ? -100 : 0}%, -50%)`); css(e, "opacity", 1); continue; } const half = (e.wide ||= e.offsetWidth) / 2 + 12; css(e, "transform", `translate(${clamp(t.x * w, half, w - half).toFixed(1)}px, ${Math.max(t.y * v, 108).toFixed(1)}px) translate(-50%, -100%)`); css(e, "opacity", 1);
   }
   hud(key); css(cross, "opacity", aim ? 1 : 0); css(ring, "opacity", kick ? 1 : 0); for (const [k, e] of spots) if (!seen.has(k)) css(e, "opacity", 0); if (head && W) css(head, "--t", clamp((W.time - chase.a) / (chase.b - chase.a)) * 100 + "%");
