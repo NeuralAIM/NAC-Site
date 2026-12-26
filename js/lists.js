@@ -1,9 +1,9 @@
 // The rating of everybody and the list of all matches.
-import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?464d1c00";
-import {table, who, rank} from "./table.js?464d1c00";
-import {st} from "./api.js?464d1c00";
-import {tr} from "./lang.js?464d1c00";
-import {need, modesOn, modeName} from "./data.js?464d1c00";
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?3f7499e9";
+import {table, who, rank} from "./table.js?3f7499e9";
+import {st} from "./api.js?3f7499e9";
+import {tr} from "./lang.js?3f7499e9";
+import {need, modesOn, modeName} from "./data.js?3f7499e9";
 let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {};      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
 const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": tr("Назад"), disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", tr`${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": tr("Дальше"), disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
 export function view([name], again) {
@@ -17,8 +17,8 @@ function chosen(A, again) {
     h("span", season ? tr("сезон закончен") : days > 1 ? tr`до конца сезона ${many(days, "день", "дня", "дней")}` : tr("последний день сезона")));
 }
 function best(d, again) {
-  if (!d.players.length) return [empty("Пока пусто")]; const me = st.S?.me.id, part = p => Math.round(100 * p.wins / Math.max(1, p.games));
-  return [table([rank, {s: "Матчи", t: "Сыграно матчей", f: p => p.games}, {s: "Победы", t: "Выиграно матчей", f: p => p.wins}, {s: "Победы %", t: "Доля побед", f: part, v: p => part(p) + "%"}], d.players, {key: "top", again, cls: p => p.id === me ? "a" : "", who: p => h("div.placed", h("span", {class: "pl p" + p.place}, p.place), who(p, me))})];
+  if (!d.players.length) return [empty("Пока пусто")]; const me = st.S?.me.id, part = p => Math.round(100 * p.wins / Math.max(1, p.games)), bad = p => p.cheat?.n ? Math.round(100 * p.cheat.k / p.cheat.n) : null;
+  return [table([rank, {s: "С читом|доля", t: "Доля матчей с читом", c: "cheat", f: bad, v: p => bad(p) === null ? "–" : p.cheat.k ? h("span.on", h("b", bad(p) + "%")) : "0%"}, {s: "Матчи", t: "Сыграно матчей", f: p => p.games}, {s: "Победы", t: "Выиграно матчей", f: p => p.wins}, {s: "Победы %", t: "Доля побед", f: part, v: p => part(p) + "%"}], d.players, {key: "top", again, cls: p => p.id === me ? "a" : "", who: p => h("div.placed", h("span", {class: "pl p" + p.place}, p.place), who(p, me))})];
 }
 const side = (l, m, i) => h("span", {class: "sd " + (m.won === i + 1 ? "w" : ""), title: l.join(", ")}, l[0] || "", l.length > 1 ? h("small", tr` и ещё ${l.length - 1}`) : null);
 function played(d, names) {

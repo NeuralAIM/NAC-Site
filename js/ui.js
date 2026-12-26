@@ -1,6 +1,6 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?464d1c00";
-import {tr, en, LOCALE, plural} from "./lang.js?464d1c00";
+import {st} from "./api.js?3f7499e9";
+import {tr, en, LOCALE, plural} from "./lang.js?3f7499e9";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath", "text"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
