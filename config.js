@@ -1,3 +1,3 @@
 // Address of the platform (api/, hub). In the internet it must begin with https://, and the address of this site must stand in "sites" of run/hub.json there. tools/publish.ps1 takes the address from here.
 window.NAC_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8720" : "https://api.aimbot.pro";
-window.NAC_FILES = ["https://gcore.jsdelivr.net/gh/NeuralAIM/NAC-Site@4b3231e7416a6979dd8a5b9dab457a12493bb3ef/", "https://cdn.jsdelivr.net/gh/NeuralAIM/NAC-Site@4b3231e7416a6979dd8a5b9dab457a12493bb3ef/"];
+window.NAC_FILES = ["https://gcore.jsdelivr.net/gh/NeuralAIM/NAC-Site@936ad0f3aedb3c3a7718a21c45bf3b0f2dcb1b0b/", "https://cdn.jsdelivr.net/gh/NeuralAIM/NAC-Site@936ad0f3aedb3c3a7718a21c45bf3b0f2dcb1b0b/"];
