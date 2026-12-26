@@ -1,13 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?d02a2183";
-import {st, api, act, login, passed, store} from "./api.js?d02a2183";
-import {friends, since, left} from "./app.js?d02a2183";
-import {modes, modesOn, modeOf, modeName} from "./data.js?d02a2183";
-import {line, teamHead, report} from "./match.js?d02a2183";
-import {lately} from "./table.js?d02a2183";
-import {talk} from "./chat.js?d02a2183";
-import {find} from "./find.js?d02a2183";
-import {tr, heard, plural, low, high} from "./lang.js?d02a2183";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?08d91475";
+import {st, api, act, login, passed, store} from "./api.js?08d91475";
+import {friends, since, left} from "./app.js?08d91475";
+import {modes, modesOn, modeOf, modeName} from "./data.js?08d91475";
+import {line, teamHead, report} from "./match.js?08d91475";
+import {lately} from "./table.js?08d91475";
+import {talk} from "./chat.js?08d91475";
+import {find} from "./find.js?08d91475";
+import {tr, heard, plural, low, high} from "./lang.js?08d91475";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // the old program has gone and the new one is not back yet: some seconds in which he has nothing to do
@@ -33,7 +33,7 @@ export function view(path, again) {
       h("div.dock", h("div.seats", {class: "n" + Math.max(M.size, P.who.length)}, Array.from({length: Math.max(M.size, P.who.length)}, (_, i) => seat(i)), M.size === 1 && P.who.length === 1 ? [h("i.vs", {"aria-hidden": "true"}), h("div.seat.any", h("span.ava.q", "?"), h("div", h("b", tr("Соперник"))))] : null),
         over ? h("p.halt", {"data-k": "over", role: "alert"}, icon("friends"), h("span", why)) : null,
         t !== null ? h("button.btn.play.stop", {type: "button", "data-k": "go", onclick: () => act("queue/leave")}, h("span", tr("Остановить поиск")), h("b", clock(t))) : busy ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: true}, tr("Вы в матче")) : chief && lacks() && !st.info?.demo && !S.fine ? fresh ? h("button.btn.go.play", {type: "button", "data-k": "fresh", disabled: true}, tr("Обновляем NAC")) : aged() ? h("button.btn.go.play", {type: "button", "data-k": "renew", onclick: renew}, tr("Обновить NAC")) : h("a.btn.go.play", {"data-k": "need", href: "#/start"}, tr("Запустите NAC")) : chief ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: !!why, onclick: () => act("queue/join?mode=" + M.id)}, tr("Найти матч")) : h("div.follow", {"data-k": "go"}, h("p", tr("Поиск начинает "), h("b", P.who[0].name)), h("button.btn", {type: "button", onclick: () => act("party/leave")}, tr("Выйти из группы"))))),
-    notes(S, P, over || lacks() && /NAC/.test(why) || S.me.prime === false && /Prime/.test(why) ? "" : why, chief), S.me.prime === false ? h("section.getnac", {"data-k": "prime"}, icon("shield"), h("div", h("h2", tr("Для игры на наших серверах нужен Prime"))), h("div.acts", h("a.btn.go", {href: "https://store.steampowered.com/app/730", target: "_blank", rel: "noopener"}, tr("Купить в Steam")), h("button.btn", {type: "button", onclick: () => act("prime", {}, "Проверим, когда вы зайдёте на сервер")}, tr("Prime уже куплен")))) : null, lacks() && !fresh ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", tr(aged() ? "Вышла новая версия NAC Client" : "Для игры на наших серверах нужен NAC Client"))), h("div.acts", aged() ? h("button.btn.go", {type: "button", onclick: renew}, tr("Обновить")) : program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null, aged() ? program() ? h("a.btn", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null : h("a.btn", {href: "#/start"}, tr("Как подключить")))) : null,
+    notes(S, P, over || lacks() && /NAC/.test(why) || (S.me.prime === false || S.me.hidden) && /Prime/.test(why) ? "" : why, chief), S.me.prime === false ? h("section.getnac", {"data-k": "prime"}, icon("shield"), h("div", h("h2", tr("Для игры на наших серверах нужен Prime"))), h("div.acts", h("a.btn.go", {href: "https://store.steampowered.com/app/730", target: "_blank", rel: "noopener"}, tr("Купить в Steam")), h("button.btn", {type: "button", onclick: () => act("prime", {}, "Проверяем")}, tr("Prime уже куплен")))) : S.me.hidden ? h("section.getnac", {"data-k": "games"}, icon("shield"), h("div", h("h2", tr("Откройте в Steam доступ к информации об играх"))), h("div.acts", h("a.btn.go", {href: "https://steamcommunity.com/my/edit/settings", target: "_blank", rel: "noopener"}, tr("Открыть настройки")), h("button.btn", {type: "button", onclick: () => act("prime", {}, "Проверяем")}, tr("Готово")))) : null, lacks() && !fresh ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", tr(aged() ? "Вышла новая версия NAC Client" : "Для игры на наших серверах нужен NAC Client"))), h("div.acts", aged() ? h("button.btn.go", {type: "button", onclick: renew}, tr("Обновить")) : program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null, aged() ? program() ? h("a.btn", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null : h("a.btn", {href: "#/start"}, tr("Как подключить")))) : null,
     busy ? null : find(M, again), h("div.under", {"data-k": "under"}, last(S), S.client?.link && !S.client.must && !S.me.trust ? h("a.last", {"data-k": "raise", href: "#/start"}, icon("shield"), h("span", h("b", tr("Повысить доверие"))), icon("right")) : null, running(), me(S, M))];
 }
 const rule = M => h("p", tr`До ${M.win} выигранных раундов`);

@@ -1,10 +1,10 @@
 // One match. Two teams face each other everywhere: his own (or the first) is always on the left and has colour a, the other one is on the right and has colour b. The recording is only for those who were in it.
-import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?d02a2183";
-import {st, api, login} from "./api.js?d02a2183";
-import {need, forget, modeName, modes, modeOf} from "./data.js?d02a2183";
-import {players, lately, tabsOf, mark, change} from "./table.js?d02a2183";
-import {duels, rounds, duo, sum} from "./fights.js?d02a2183";
-import {tr, heard} from "./lang.js?d02a2183";
+import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?08d91475";
+import {st, api, login} from "./api.js?08d91475";
+import {need, forget, modeName, modes, modeOf} from "./data.js?08d91475";
+import {players, lately, tabsOf, mark, change} from "./table.js?08d91475";
+import {duels, rounds, duo, sum} from "./fights.js?08d91475";
+import {tr, heard} from "./lang.js?08d91475";
 let tab = "over", sub = "all", by = "team", side = 0, at = "", soon = 0, waited = "";      // waited: the match whose percentages were not there yet when he looked at it
 const HOW = {1: ["bomb", "бомба взорвалась"], 7: ["kit", "бомбу обезвредили"], 8: ["skull", "все соперники убиты"], 9: ["skull", "все соперники убиты"], 12: ["time", "вышло время"]};
 export const how = r => HOW[r[2]] || HOW[8];
