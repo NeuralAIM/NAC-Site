@@ -1,8 +1,8 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?5c0019f7";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?5c0019f7";
-import {modeName, modeOf} from "./data.js?5c0019f7";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?5c0019f7"), match: () => import("./match.js?5c0019f7"), player: () => import("./player.js?5c0019f7"), lists: () => import("./lists.js?5c0019f7"), text: () => import("./text.js?5c0019f7"), nick: () => import("./nick.js?5c0019f7")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?96a68e07";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?96a68e07";
+import {modeName, modeOf} from "./data.js?96a68e07";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?96a68e07"), match: () => import("./match.js?96a68e07"), player: () => import("./player.js?96a68e07"), lists: () => import("./lists.js?96a68e07"), text: () => import("./text.js?96a68e07"), nick: () => import("./nick.js?96a68e07")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -79,7 +79,7 @@ function side() {
     found ? h("section", {"data-k": "found"}, h("h3", "Нашлось"), found.length ? found.map(p => man(p, null, p.id !== S.me.id && !S.friends.some(f => f.id === p.id) ? quick("plus", "Добавить в друзья", () => act("friend/add", {v: p.id}, "Запрос отправлен")) : null)) : h("p.none", "Такого имени нет")) : null,
     S.invites.length ? h("section", {"data-k": "inv"}, h("h3", "Зовут играть"), S.invites.map(p => man({...p, on: true}, "ждёт " + Math.ceil(Math.max(0, p.left - passed())) + " с", quick("check", "Пойти", () => act("friend/come", {v: p.id}, "Вы в группе"), true), quick("x", "Отказаться", () => act("friend/stay", {v: p.id}))))) : null,
     S.asks.length ? h("section", {"data-k": "asks"}, h("h3", "Хотят дружить"), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
-    on.length ? h("section", {"data-k": "on"}, h("h3", `На сайте, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "свободен", solo || inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
-    off.length ? h("section", {"data-k": "off"}, h("h3", "Не на сайте"), off.map(p => man(p, null))) : null,
+    on.length ? h("section", {"data-k": "on"}, h("h3", `В сети, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "в сети", solo || inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
+    off.length ? h("section", {"data-k": "off"}, h("h3", "Не в сети"), off.map(p => man(p, null))) : null,
     solo ? null : h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
 }

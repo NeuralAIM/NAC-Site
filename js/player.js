@@ -1,10 +1,10 @@
 // A player: how strong he is, how it has changed, where and with what he plays best, and every match.
-import {h, icon, ava, trust, level, calib, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?5c0019f7";
-import {table, mark} from "./table.js?5c0019f7";
-import {st, act, login} from "./api.js?5c0019f7";
-import {need, forget, modeName, modes} from "./data.js?5c0019f7";
-import {report} from "./match.js?5c0019f7";
-import {change} from "./nick.js?5c0019f7";
+import {h, icon, ava, trust, level, calib, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?96a68e07";
+import {table, mark} from "./table.js?96a68e07";
+import {st, act, login} from "./api.js?96a68e07";
+import {need, forget, modeName, modes} from "./data.js?96a68e07";
+import {report} from "./match.js?96a68e07";
+import {change} from "./nick.js?96a68e07";
 let who = "", mode = "", map = "", more = 20, soon = 0;
 
 export function view(path, again) {
@@ -12,7 +12,7 @@ export function view(path, again) {
   if (who !== id) { who = id; mode = map = ""; more = 20; } const key = `player/${encodeURIComponent(id)}${mode ? "?mode=" + mode : ""}`, c = need(key, again, 60), d = c.d; clearTimeout(soon); if (d?.cheat?.wait) { need(key, again, 8); soon = setTimeout(again, 8300); } if (!d) return ["Профиль", c.e ? empty("Профиль не открылся", c.e.message, h("a.btn", {href: "#/top"}, "Рейтинг")) : h("div.wait")];
   const p = d.player, t = d.total, L = Object.keys(d.modes || {}).filter(k => d.modes[k].games || k === d.mode), next = LEVELS[p.level], self = id === st.S?.me.id, games = d.games.filter(g => !map || g.map === map), high = Math.max(...d.line, p.rating);
   return [p.name, h("div.player", {"data-k": "p" + id, class: p.reason ? "out" : ""},
-    h("header.id", {"data-k": "id"}, ava(p, "big"), h("div", h("h1", p.name, trust(p)),h("p", p.reason ? h("span.badge.bad", icon("ban"), "Заблокирован") : p.cal ? calib(p.cal) : p.place ? `${p.place}-е место в рейтинге` : null)), h("span.grow"), d.blame ? h("button.btn.quiet", {type: "button", onclick: () => report(d.blame, [p], () => { forget(key); again(); })}, icon("flag"), "Пожаловаться") : null, self && st.S?.me.ask !== undefined ? h("button.btn.quiet", {type: "button", onclick: () => change(() => { forget("player/"); again(); })}, icon("person"), "Сменить логин") : null, self || !st.S ? null : friend(d, id, key, again), L.length > 1 ? choice("Режим", L.map(k => [k, modeName(k)]), d.mode, v => { mode = v; map = ""; again(); }) : null),
+    h("header.id", {"data-k": "id"}, ava(p, "big"), h("div", h("h1", p.name, trust(p)),h("p", p.reason ? h("span.badge.bad", icon("ban"), "Заблокирован") : p.cal ? calib(p.cal) : p.place ? `${p.place}-е место в рейтинге` : null), h("p.about", p.on === undefined ? null : h("span", {class: "net" + (p.on ? " on" : "")}, p.on ? p.busy ? p.busy[0].toUpperCase() + p.busy.slice(1) : "В сети" : "Не в сети"), p.created ? h("span", "Регистрация: " + new Date(p.created * 1000).toLocaleDateString("ru", {day: "numeric", month: "long", year: "numeric"})) : null)), h("span.grow"), d.blame ? h("button.btn.quiet", {type: "button", onclick: () => report(d.blame, [p], () => { forget(key); again(); })}, icon("flag"), "Пожаловаться") : null, self && st.S?.me.ask !== undefined ? h("button.btn.quiet", {type: "button", onclick: () => change(() => { forget("player/"); again(); })}, icon("person"), "Сменить логин") : null, self || !st.S ? null : friend(d, id, key, again), L.length > 1 ? choice("Режим", L.map(k => [k, modeName(k)]), d.mode, v => { mode = v; map = ""; again(); }) : null),
     p.reason ? h("section.banned", {"data-k": "ban"}, icon("ban"), h("div", h("h2", p.reason), h("p", `Аккаунт заблокирован ${p.ban_u ? "до " + when(p.ban_u).split(", ").pop() : p.ban_t ? when(p.ban_t).toLowerCase() : ""}`)), self ? h("a.btn", {href: "#/play"}, "Апелляция") : null) : null,
     h("section.power", {"data-k": "power"}, h("div.now", level(p, "big"), h("div", h("b", p.cal ? p.cal.join(" из ") : p.rating), h("small", p.cal ? "калибровка" : next ? `до уровня ${p.level + 1} ещё ${next - p.rating}` : "высший уровень"))), d.line.length > 1 ? graph(d.line) : null, d.line.length > 1 ? h("div.peak", h("small", "Лучший"), h("b", high)) : null),
     d.cheat ? sure(d.cheat) : null,

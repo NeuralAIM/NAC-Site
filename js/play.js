@@ -1,10 +1,11 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?5c0019f7";
-import {st, api, act, login, passed, store} from "./api.js?5c0019f7";
-import {friends, since, left} from "./app.js?5c0019f7";
-import {modes, modesOn, modeOf, modeName} from "./data.js?5c0019f7";
-import {line, teamHead, report} from "./match.js?5c0019f7";
-import {lately} from "./table.js?5c0019f7";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?96a68e07";
+import {st, api, act, login, passed, store} from "./api.js?96a68e07";
+import {friends, since, left} from "./app.js?96a68e07";
+import {modes, modesOn, modeOf, modeName} from "./data.js?96a68e07";
+import {line, teamHead, report} from "./match.js?96a68e07";
+import {lately} from "./table.js?96a68e07";
+import {talk} from "./chat.js?96a68e07";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -66,13 +67,13 @@ function room(S, r, again) {
   const tables = () => h("div.tables", {"data-k": "tables"}, M.size === 1 ? sheet(null) : T.map(i => h("section", {"data-k": "t" + i}, teamHead(r, i, name(i)), sheet(i))));
   const veto = r.phase === "veto", live = r.phase === "live", T = [mine, 1 - mine], x = /^(?:password (\S+); )?connect (\S+)/.exec(r.connect || "");
   if (veto) return [turn ? "Ваш ход" : "Выбор карты", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " veto"}, h("div.top", {"data-k": "top", class: turn ? "turn" : ""}, h("small", turn ? "Ваш ход" : modeName(r.mode)), turn ? h("h1", {"data-k": "h" + r.gone.length, role: "status"}, "Уберите карту") : h("h1", {"data-k": "wait"}, "Выбирает соперник"), h("p.count", {class: s < 6 ? "hurry" : ""}, Math.ceil(s))), stop,
-    maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, by: i => i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник"}), tables())];
+    h("div.beside", {"data-k": "beside"}, maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, by: i => i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник"}), talk(r, mine, again)), tables())];
   // the match: the two sides left and right of the score, below them the rounds and who is stronger
   const a = r.score[mine], b = r.score[1 - mine], solo = M.size === 1, k = p => r.live?.players?.[p.id];
   const rival = i => { const p = r.teams[i][0], [K, D] = k(p) || []; return solo ? h("a.rival", {href: "#/player/" + p.id, target: "_blank", class: i === mine ? "we" : "they"}, ava(p, "big"), h("span", h("b", p.name, trust(p)), h("small", level(p), p.cal ? h("span", h("span.word", "Калибровка, "), p.cal.join(" из ")) : p.rating), live && K !== undefined ? h("em", many(K, "убийство", "убийства", "убийств")) : null)) : h("div.rival", {class: i === mine ? "we" : "they"}, h("span.pile", r.teams[i].map(p => ava(p))), h("b", i === mine ? "Ваша команда" : "Соперники")); };
   return ["Ваш матч", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " " + r.phase}, h("div.scene-pic", {"data-k": "pic"}, pic(r.map, false)),
     h("div.board", {"data-k": "board"}, rival(mine), h("div.top", h("small", `${modeName(r.mode)}, ${mapName(r.map)}`), live ? h("p.score", h("b", a), h("i", ":"), h("b", b)) : [h("h1", {"data-k": "prep"}, "Готовим сервер"), h("div.wait", {"data-k": "wait", role: "status", "aria-label": "Загрузка"})], h("p", !live ? null : r.live?.why || (r.live?.round ? `Раунд ${r.live.round}` : s > 0 ? "Зайти нужно за " + clock(s) : ""))), rival(1 - mine)), stop,
     live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`}, icon("server"), "Зайти на сервер") : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), "Команда для консоли") : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), "Пожаловаться") : null) : null,
-    tables(), r.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", "Раунды"), line(r, T, name)) : null)];
+    h("div.beside", {"data-k": "beside"}, tables(), talk(r, mine, again)), r.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", "Раунды"), line(r, T, name)) : null)];
 }
 const order = M => (a, b) => { const l = M.maps; return l.indexOf(a) - l.indexOf(b); };
