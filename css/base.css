@@ -1,7 +1,7 @@
 @font-face { font-family: "NAC"; src: url(../a/text.woff2) format("woff2"); font-weight: 400 750; font-display: swap; }
 @font-face { font-family: "NAC Wide"; src: url(../a/wide.woff2) format("woff2"); font-weight: 560 860; font-display: swap; }
 :root {
-  color-scheme: dark; --bg: #0f1012; --s1: #17181b; --s2: #1f2124; --s3: #2a2c30; --line: #ffffff14; --line2: #ffffff29; --ink: #f2f1ee; --dim: #a9abb0; --faint: #7f8288;
+  color-scheme: dark; --bg: #08090a; --s1: #121315; --s2: #191b1d; --s3: #232528; --line: #ffffff14; --line2: #ffffff29; --ink: #f2f1ee; --dim: #a9abb0; --faint: #7f8288;
   --go: #ff6a1a; --go2: #ff8440; --on-go: #190b02; --soft: #ff6a1a24; --steel: #8fb7d9; --good: #62c793; --bad: #f0686a; --r: 14px; --rs: 10px; --pad: clamp(20px, 4.4vw, 96px); --wide: "NAC Wide", "Segoe UI", system-ui, sans-serif; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; margin: 0; } html { background: var(--bg); color: var(--ink); font: 400 16px/1.5 "NAC", "Segoe UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; scrollbar-color: #ffffff38 transparent; } .own-bar { scrollbar-width: none; } #bar { position: fixed; z-index: 60; inset: 6px 0 6px auto; width: 14px; touch-action: none; } #bar i { position: absolute; top: 0; right: 4px; width: 3px; border-radius: 3px; background: #ffffff52; transition: width .15s, background .15s; } #bar:hover i { width: 6px; background: #ffffff8c; } #bar.held i { width: 6px; background: var(--go); } html[data-at=app] #land, html[data-at=land] #app { display: none; }

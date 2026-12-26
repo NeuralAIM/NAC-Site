@@ -1,10 +1,12 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?4d570696";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?4d570696";
-import {modeName, modeOf} from "./data.js?4d570696";
-import {tr, heard} from "./lang.js?4d570696";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?4d570696"), match: () => import("./match.js?4d570696"), player: () => import("./player.js?4d570696"), lists: () => import("./lists.js?4d570696"), text: () => import("./text.js?4d570696"), nick: () => import("./nick.js?4d570696")};
-const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?1f5a6be1";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?1f5a6be1";
+import {modeName, modeOf, need, forget} from "./data.js?1f5a6be1";
+import {settings} from "./nick.js?1f5a6be1";
+import "./card.js?1f5a6be1";
+import {tr, heard} from "./lang.js?1f5a6be1";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?1f5a6be1"), match: () => import("./match.js?1f5a6be1"), player: () => import("./player.js?1f5a6be1"), lists: () => import("./lists.js?1f5a6be1"), text: () => import("./text.js?1f5a6be1"), nick: () => import("./nick.js?1f5a6be1")};
+const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
 const $ = q => root.querySelector(q);
@@ -27,20 +29,26 @@ export const since = () => st.S?.party && st.S.party.since !== null && st.S.part
 
 const langs = () => h("button.lang", {type: "button", "data-k": "lang", "aria-label": "RU / EN"}, h("span", "RU"), h("span", "EN"));      // the click: lang.js
 function build() {
-  root = document.getElementById("app"); root.append(h("a.bar-logo", {href: "#/play", "aria-label": "NAC"}, mark(), h("b", "NAC")), langs(), h("nav#rail", {"aria-label": tr("Разделы")}), h("main#page", {tabindex: -1}), h("aside#side", {"aria-label": tr("Друзья")}), h("div#now")); onState(draw);
+  root = document.getElementById("app"); root.append(h("a.bar-logo", {href: "#/play", "aria-label": "NAC"}, mark(), h("b", "NAC")), langs(), h("button.bar-gear", {type: "button", "aria-label": tr("Настройки"), onclick: () => settings(draw)}, icon("gear")), h("nav#rail", {"aria-label": tr("Разделы")}), h("main#page", {tabindex: -1}), h("aside#side", {"aria-label": tr("Друзья")}), h("div#now")); onState(draw);
   addEventListener("keydown", e => { if (e.key === "Escape" && drawer) { drawer = false; draw(); } });
 }
 export function friends(x = true) { drawer = x; draw(); if (x) $("#side input")?.focus({preventScroll: true}); }
 
 export function draw() {
   if (!root || !on) return; if (ended() || lead()) return; const S = st.S, here = path[0], mine = here === "me" || here === "player" && path[1] === S?.me.id, news = S ? S.asks.length + S.invites.length : 0;
-  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": tr("NAC, на первую страницу")}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === (here === "room" ? "play" : here)) ? "page" : null}, icon(i), h("span", tr(t)))),
-    st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", tr("Друзья")), news ? h("i.dot", {role: "img", "aria-label": tr`Новых: ${news}`}, news) : null) : null, langs(),
-    st.token ? h("button.out", {type: "button", "data-k": "out", onclick: logout}, icon("out"), h("span", tr("Выйти"))) : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", tr("Войти")))]);
+  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": tr("NAC, на первую страницу")}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": k === (here === "room" ? "play" : here) ? "page" : null}, icon(i), h("span", tr(t)))),
+    st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", tr("Друзья")), news ? h("i.dot", {role: "img", "aria-label": tr`Новых: ${news}`}, news) : null) : null, st.token ? h("button.gear", {type: "button", "data-k": "gear", onclick: () => settings(draw)}, icon("gear"), h("span", tr("Настройки"))) : langs(),
+    st.token ? S ? self(S, mine) : null : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", tr("Войти")))]);
   root.classList.toggle("drawer", drawer); root.classList.toggle("guest", !st.token);
   const naming = !!S?.me.ask && !S.room, n = naming ? "nick" : PAGES[here], m = LOADED[n]; root.classList.toggle("naming", naming);      // the first visit: how the others will see him, then the page he wanted
   if (m) { const [t, ...body] = [m.view(path, draw)].flat(1); kids($("#page"), body); $("#page").dataset.at = naming ? n : here; title = here === "player" || here === "me" ? t : tr(t); } else { kids($("#page"), [h("div.wait", {"data-k": "wait"})]); LOAD[n]().then(x => { LOADED[n] = x; draw(); }, e => { console.error(e); kids($("#page"), [empty("Страница не открылась", "Проверьте интернет и обновите её.")]); }); }
   side(); now(); asked(); document.title = (S?.room?.phase === "accept" && !S.room.me ? tr("Матч найден! ") : "") + (title ? title + ", NAC" : "NAC");
+}
+
+// himself at the foot of the rail: the rating of the mode he plays now, what the last match has changed and how far the next level is
+function self(S, here) {
+  const m = store.get("nac_mode"), M = S.me.modes?.[m] || S.me, id = S.last?.id || "", key = "player/" + encodeURIComponent(S.me.id) + (S.me.modes?.[m] ? "?mode=" + m : ""); if (id !== self.last) { self.last = id; forget("player/" + encodeURIComponent(S.me.id)); } const g = need(key, draw, 900).d?.games.find(x => x.phase === "done"), a = LEVELS[M.level - 1], b = LEVELS[M.level];
+  return h("a.self", {"data-k": "self", "data-me": "", href: "#/me", "aria-current": here ? "page" : null, "aria-label": tr("Профиль") + ", " + S.me.name}, h("span.ph", ava(S.me), level(M)), M.cal ? h("span.rt.c", M.cal.join(tr(" из "))) : h("span.rt", M.rating), !M.cal && typeof g?.delta === "number" ? h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : ""), title: tr("Последний матч")}, sign(g.delta)) : null, h("i.up1", {style: {"--v": M.cal ? M.cal[0] / M.cal[1] : b ? (M.rating - a) / (b - a) : 1}, title: !M.cal && b ? tr`до уровня ${M.level + 1} ещё ${b - M.rating}` : null}));
 }
 
 // his match has a page of its own: he gets there once by himself, afterwards "play" is open to him as always

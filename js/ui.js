@@ -1,7 +1,7 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?4d570696";
-import {tr, en, LOCALE, plural} from "./lang.js?4d570696";
-const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath"]);
+import {st} from "./api.js?1f5a6be1";
+import {tr, en, LOCALE, plural} from "./lang.js?1f5a6be1";
+const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath", "text"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
   if (a === null || typeof a !== "object" || Array.isArray(a) || a.nodeType) { c.unshift(a); a = {}; }
@@ -33,6 +33,7 @@ const I = {
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7.500V12l3 2", server: "M4 5h16v5H4zM4 14h16v5H4zM8 7.500h.01M8 16.500h.01", flag: "M5 21V4M5 4h13l-3 4 3 4H5", search: "M16.500 16.500L21 21M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0", out: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9", right: "M9 5l7 7-7 7", left: "M15 5l-7 7 7 7", crown: "M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z", undo: "M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3",
   eye: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6", hidden: "M4 4l16 16M9.500 5.900A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-3 3.700M6.200 7.500A16 16 0 0 0 2.500 12S6 18.500 12 18.500c1.500 0 2.900-.4 4.100-1M10 10a3 3 0 0 0 4 4.200", shield: "M12 3l7.500 3v5.500c0 4.700-3 7.800-7.500 9.500-4.500-1.700-7.500-4.800-7.500-9.500V6z", person: "M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.500 21c.5-4.200 3.400-6.500 7.500-6.500s7 2.300 7.500 6.500",
   os: "M3.500 5h17v11h-17zM8.500 20h7M12 16v4", ban: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M5.700 5.700l12.600 12.600", code: "M8.500 7l-5 5 5 5M15.500 7l5 5-5 5", smoke: "M7 18a4 4 0 0 1-.6-7.950A5.500 5.500 0 0 1 17 9a4.500 4.500 0 0 1 0 9zM4 21.500h9", film: "M3.500 5h17v14h-17zM8 5v14M16 5v14M3.500 12h17", pause: "M8 5v14M16 5v14",
+  head: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4M12 1v5M12 18v5M1 12h5M18 12h5", gear: "M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400M10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z",
   skull: "M8 20v-3c-2.500-1-4-3.300-4-6a8 8 0 0 1 16 0c0 2.700-1.500 5-4 6v3zM9 12h.01M15 12h.01M12 17v3", bomb: "M7 9h10v11H7zM9 9V6h6v3M12 6V3M10 13h4M10 16h4", kit: "M7 4l5 8M17 4l-5 8M9.500 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19.500 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M8.500 15.500L12 12l3.500 3.500", time: "M7 3h10M7 21h10M8 3v4l8 10v4M16 3v4L8 17v4", mail: "M3.500 6h17v12h-17zM4 6.500l8 6.500 8-6.500", bell: "M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4", map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14", spark: "M4 16l4-5 4 3 4-7 4 4"
 };
 export const icon = (n, c = "") => h("svg", {class: "ic " + c, viewBox: "0 0 24 24", "aria-hidden": "true"}, h("path", {d: I[n]}));

@@ -1,12 +1,12 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?4d570696";
-import {st, api, act, login, passed, store} from "./api.js?4d570696";
-import {friends, since, left} from "./app.js?4d570696";
-import {modes, modesOn, modeOf, modeName} from "./data.js?4d570696";
-import {line, teamHead, report} from "./match.js?4d570696";
-import {lately} from "./table.js?4d570696";
-import {talk} from "./chat.js?4d570696";
-import {tr, heard, plural, low, high} from "./lang.js?4d570696";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?1f5a6be1";
+import {st, api, act, login, passed, store} from "./api.js?1f5a6be1";
+import {friends, since, left} from "./app.js?1f5a6be1";
+import {modes, modesOn, modeOf, modeName} from "./data.js?1f5a6be1";
+import {line, teamHead, report} from "./match.js?1f5a6be1";
+import {lately} from "./table.js?1f5a6be1";
+import {talk} from "./chat.js?1f5a6be1";
+import {tr, heard, plural, low, high} from "./lang.js?1f5a6be1";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches

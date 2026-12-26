@@ -1,7 +1,7 @@
 // The chat of a room: to the own team or to everybody in the match. The messages come with the state of the room (r.chat), only those this player may read.
-import {h, icon, choice, hour} from "./ui.js?4d570696";
-import {act} from "./api.js?4d570696";
-import {tr} from "./lang.js?4d570696";
+import {h, icon, choice, hour} from "./ui.js?1f5a6be1";
+import {act} from "./api.js?1f5a6be1";
+import {tr} from "./lang.js?1f5a6be1";
 let tab = "team", room = null, seen = {}, sending = false;
 export function talk(r, mine, again) {
   const solo = r.size < 2, P = new Map(r.teams.flatMap((t, i) => t.map(p => [p.id, [p.name, i === mine]]))); if (room !== r.id) { room = r.id; tab = "team"; seen = {team: 0, all: 0}; }

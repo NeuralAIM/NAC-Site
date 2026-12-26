@@ -1,9 +1,9 @@
 // The world behind the first page: one round on Mirage, seen by the honest player who holds the place A and is left alone against two. Drawn by the engine of our match viewer (scene.js, people.js). The camera is in his eyes; it leaves him only to show something and comes back.
 // Files are made by tools/site_assets: a/round.bin (the recording of the round, stage.py: the jump of the aim is staged), a/mirage1.bin (what of the map the first screen shows), a/mirage2.bin (the rest of it), a/crew.bin (people, weapons, movements), a/asks.bin (what needs the walls, counted beforehand).
-import {unpacked, whole} from "./files.js?4d570696";
-import {fog} from "./smoke.js?4d570696";
-import {Scene, built} from "./scene.js?4d570696";
-import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?4d570696";
+import {unpacked, whole} from "./files.js?1f5a6be1";
+import {fog} from "./smoke.js?1f5a6be1";
+import {Scene, built} from "./scene.js?1f5a6be1";
+import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?1f5a6be1";
 const D2R = Math.PI / 180, mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const ORANGE = [255, 122, 40], BLUE = [96, 158, 255], WHITE = [246, 247, 248], rgba = (c, a) => `rgba(${c},${a.toFixed(3)})`, lin = (c, k = 1) => c.map(x => (x / 255) ** 2 * k), ATTACK = lin(ORANGE), DEFEND = lin(BLUE);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = v => Math.hypot(v[0], v[1], v[2]), step = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], way = (a, t) => [Math.cos(t * D2R) * Math.cos(a * D2R), Math.cos(t * D2R) * Math.sin(a * D2R), -Math.sin(t * D2R)], look2 = (a, b) => [Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R, Math.atan2(a[2] - b[2], Math.hypot(b[0] - a[0], b[1] - a[1])) / D2R];
@@ -67,7 +67,7 @@ export async function world(canvas, {small, still, ready, moved, held, lost}) {
   // The whole page is one round: every stop has its piece of it, the pieces follow each other, and between two stops the scroll moves the time. Nothing ever jumps: at the end of a piece the time stands; the first one, which plays by itself at the speed of the game, melts into its own beginning.
   const TIME = {
     // two of his fights at the speed of the game (the second one is staged, tools/site_assets/stage.py), then it is wound back calmly
-    hero: [[0, 10], [6.5, 16.5]], plan: [[0, 30.6], [3, 31.3], [10, 31.95]],
+    hero: [[0, 10], [4.2, 14.2]], plan: [[0, 30.6], [3, 31.3], [10, 31.95]],
     eye: [[0, 46], [2.4, 46.74], [3.8, 46.88], [6.6, 46.94], [7.8, 47.2], [9.6, 47.27]],
     hunt: [[0, 47.27], [.9, JUMP - .06], [1.5, JUMP - .008], [2.1, JUMP + .035], [4.9, JUMP + .07], [5.7, HIT - .02], [8, HIT + .04], [8.9, HIT + .07], [10.4, HIT + .1]],
     win: [[0, 47.92], [3, 48.24], [5.6, FELL], [7, FELL + .16], [9, 48.9]],
@@ -80,7 +80,7 @@ export async function world(canvas, {small, still, ready, moved, held, lost}) {
   const bore = (p, k) => { const i = Math.floor(clamp(k, 0, H.T - 2)), w = clamp(k, 0, H.T - 2) - i, o = (p * A.kick.shape[1] + i) * 2, d = A.kick.d, r = [0, 1].map(q => 2 * mix(d[o + q], d[o + 2 + q], w) / 500); return [ang("yaw", p, k) + r[1], ang("pitch", p, k) + r[0]]; }, eyes = (p, k) => { const y = ang("yaw", p, k), t = ang("pitch", p, k), b = bore(p, k), j = People.jolt(p, k); return {...BASE, p: eyeOf(p, k), a: y + (b[0] - y) * .45 + j[1], t: t + (b[1] - t) * .45 + j[0], f: 90}; };
   // the same eyes while it is wound back (v times faster than life): the look is the middle of what he saw around this moment, else it would only shake
   let wind = null, rush = 0;
-  const swift = (p, k, v) => { const c = eyes(p, k); if (v < 1.5) return c; let s = 1, a = 0, t = 0, n = 1; const d = [0, 0, 0]; for (const z of [-1, 1]) { let y = c.a, turn = 0; for (let i = 1; i <= 7; i++) { const g = 1 - (i / 8) ** 2, q = eyes(p, clamp(k + z * i * v, H.start, S(17))), r = eyes(p, clamp(k + z * i * v * .3, H.start, S(17))); turn += wrap(q.a - y); y = q.a; a += turn * g; t += (q.t - c.t) * g; s += g; r.p.forEach((x, j) => { d[j] += (x - c.p[j]) * g; }); n += g; } } const m = smooth((v - 1.5) / 3); return {...c, p: c.p.map((x, j) => x + d[j] / n * m), a: c.a + a / s * m, t: c.t + t / s * m}; }, speed = () => mix(1, wind ? wind.v : 4, rush);
+  const swift = (p, k, v) => { const c = eyes(p, k); if (v < 1.5) return c; let s = 1, a = 0, t = 0, n = 1; const d = [0, 0, 0]; for (const z of [-1, 1]) { let y = c.a, turn = 0; for (let i = 1; i <= 7; i++) { const g = 1 - (i / 8) ** 2, q = eyes(p, clamp(k + z * i * v, H.start, S(14.6))), r = eyes(p, clamp(k + z * i * v * .3, H.start, S(14.6))); turn += wrap(q.a - y); y = q.a; a += turn * g; t += (q.t - c.t) * g; s += g; r.p.forEach((x, j) => { d[j] += (x - c.p[j]) * g; }); n += g; } } const m = smooth((v - 1.5) / 3); return {...c, p: c.p.map((x, j) => x + d[j] / n * m), a: c.a + a / s * m, t: c.t + t / s * m}; }, speed = () => mix(1, wind ? wind.v : 4, rush);
   const over = (c, x) => tall ? {...c, f: 112, y: .16} : {...c, ...x}, live = {
     hero: k => over(swift(YOU, k, speed()), {f: 68}),
     eye(k) { const c = eyes(STAR, k); return tall ? {...c, f: 118, y: .13} : {...c, f: 60}; },
