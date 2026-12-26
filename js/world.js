@@ -1,9 +1,9 @@
 // The world behind the first page: one round on Mirage, seen by the honest player who holds the place A and is left alone against two. Drawn by the engine of our match viewer (scene.js, people.js). The camera is in his eyes; it leaves him only to show something and comes back.
 // Files are made by tools/site_assets: a/round.bin (the recording of the round, stage.py: the jump of the aim is staged), a/mirage1.bin (what of the map the first screen shows), a/mirage2.bin (the rest of it), a/crew.bin (people, weapons, movements), a/asks.bin (what needs the walls, counted beforehand).
-import {unpacked, whole} from "./files.js?81fc0c30";
-import {fog} from "./smoke.js?81fc0c30";
-import {Scene, built} from "./scene.js?81fc0c30";
-import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?81fc0c30";
+import {unpacked, whole} from "./files.js?047e3b25";
+import {fog} from "./smoke.js?047e3b25";
+import {Scene, built} from "./scene.js?047e3b25";
+import {People, play, pos, ang, smooth as soft, alive, team, eyeAt, eyeOf, wrap, curve} from "./people.js?047e3b25";
 const D2R = Math.PI / 180, mix = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, smooth = x => (x = clamp(x)) * x * (3 - 2 * x);
 const ORANGE = [255, 122, 40], BLUE = [96, 158, 255], WHITE = [246, 247, 248], rgba = (c, a) => `rgba(${c},${a.toFixed(3)})`, lin = (c, k = 1) => c.map(x => (x / 255) ** 2 * k), ATTACK = lin(ORANGE), DEFEND = lin(BLUE);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = v => Math.hypot(v[0], v[1], v[2]), step = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], way = (a, t) => [Math.cos(t * D2R) * Math.cos(a * D2R), Math.cos(t * D2R) * Math.sin(a * D2R), -Math.sin(t * D2R)], look2 = (a, b) => [Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R, Math.atan2(a[2] - b[2], Math.hypot(b[0] - a[0], b[1] - a[1])) / D2R];
@@ -25,7 +25,7 @@ void main(){ vec2 q = gl_FragCoord.xy / px; vec3 c;
 export async function world(canvas, {small, still, ready, moved, held, lost}) {
   const gl = canvas.getContext("webgl2", {antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance"}); if (!gl) return null;
   const ink = canvas.nextElementSibling, pen = ink.getContext("2d"), melt = document.createElement("canvas"); melt.id = "melt"; ink.before(melt); let raf = 0, on = true, post = null; try { Scene.high = !small; } catch (e) { console.warn(e); return null; }
-  const shaders = Scene.init(gl), last1 = built(gl, [[FULL, POST]]), smoke = fog(gl, {small}); for (const p of [shaders, last1, smoke]) p.catch(() => { });      // built while the files are on their way
+  const shaders = Scene.init(gl), last1 = built(gl, [[FULL, POST]]), smoke = fog(gl, {small, still}); for (const p of [shaders, last1, smoke]) p.catch(() => { });      // built while the files are on their way
   const gz = unpacked, TY = {uint8: Uint8Array, int16: Int16Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array};
   const pack = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), A = {}; for (const [k, [t, s, o]] of Object.entries(h.arrays)) A[k] = {shape: s, d: new TY[t](b, 4 + n + o, s.reduce((x, y) => x * y, 1))}; return [h, A]; };
   const [H, A] = await gz("a/round.bin").then(pack);
@@ -126,9 +126,9 @@ export async function world(canvas, {small, still, ready, moved, held, lost}) {
   // how much of a scene is in the picture: 1 in it, in a flight the one hands over to the other. Whatever belongs to a scene goes by this and never by "key", which changes in one picture
   const share = n => leg[0] === leg[1] ? +(leg[0] === n) : leg[0] === n ? 1 - smooth(road) : leg[1] === n ? smooth(road) : 0;
   const pair = () => { const [a, b] = leg, k = road; return a === b ? +(a === "plan") : b === "plan" ? smooth((k - .62) / .36) : a === "plan" ? 1 - smooth(k / .34) : 0; };
-  // side by side, on a tall screen one above the other; the second one comes in from the edge
-  const halves = s => { const h = Math.round(CH * mix(1, .335, s)), x = Math.round(CW * (1 - s / 2)); return tall ? [[0, CH - h, CW, h], [0, CH - h - Math.round(CH * .335), CW, Math.round(CH * .335)]] : [[0, 0, x, CH], [x, 0, CW - Math.round(CW / 2), CH]]; };
-  const aside = ([, , w, h], s) => { const as = w / h, T = Math.max(.5, .56 * as), f = 2 * Math.atan(as < 16 / 9 ? T * 16 / 9 / as : T) / D2R; return {...now, p: now.p.map((v, i) => mix(v, CAM.plan.p[i], s)), a: now.a + wrap(CAM.plan.a - now.a) * s, t: mix(now.t, CAM.plan.t, s), f: mix(now.f, f, s), x: mix(now.x, 0, s), y: mix(now.y, tall ? -.12 : -.07, s), dim: mix(now.dim, .86, s)}; };
+  // side by side, on a tall screen one above the other; the second one comes in from the edge. There it goes on under the words down to the end of the screen, but the camera is set for its part above them (the fifth number: the height of this part)
+  const halves = s => { const part = Math.round(CH * .335), h = Math.round(mix(CH, part, s)), x = Math.round(CW * (1 - s / 2)); return tall ? [[0, CH - h, CW, h], [0, part - h, CW, CH - part, part]] : [[0, 0, x, CH], [x, 0, CW - Math.round(CW / 2), CH]]; };
+  const aside = ([, , w, h, part = h], s) => { const as = w / part, T = Math.max(.5, .56 * as), f = 2 * Math.atan(as < 16 / 9 ? T * 16 / 9 / as : T) / D2R, c = {...now, p: now.p.map((v, i) => mix(v, CAM.plan.p[i], s)), a: now.a + wrap(CAM.plan.a - now.a) * s, t: mix(now.t, CAM.plan.t, s), f: mix(now.f, f, s), x: mix(now.x, 0, s), y: mix(now.y, tall ? -.12 : -.07, s), dim: mix(now.dim, .86, s)}, k = q => Math.min(1, w / q * 9 / 16); if (part < h) { c.f = 2 * Math.atan(Math.tan(c.f * D2R / 2) * k(part) / k(h)) / D2R; c.y = .5 - (.5 - c.y) * part / h; } return c; };
   // Where nothing moves nothing is drawn again. Rest = everything the picture is made of has been the same for some frames; then only the grain (24 times a second) and what lives by itself go on: smoke, the ring at his feet, and the slow sway of a free camera, which takes the steps of the grain
   let split = 0, calm = 0, mark = "", beat = 0, sway0 = 0, wet = false, misty = false; const held2 = [];
   const settle = (x, to, e) => Math.abs(x - to) < e ? to : x, state = () => [...now.p, now.a, now.t, now.f, now.x, now.y, now.dim, now.day, now.frost, now.edge, tick, u, first, trust, wantTrust, sight, grow, cast, mine0, cut, split, mouse[2], mouse[3], Scene.news, Scene.high, Scene.whole, own?.fade, own && (own.shots.length || own.bangs.length || last - own.born < 3) ? last : 0, wantOwn, CW, CH, film, vols.size, give < 2 && key === "back" ? give : 0].join();
@@ -168,7 +168,7 @@ export async function world(canvas, {small, still, ready, moved, held, lost}) {
     const here = wantOwn && (leg[0] === "eye" && leg[2] < .2 || leg[1] === "eye" && leg[2] > .8);
     if (here && !up) { drop(); volume("own", OWN).then(c => { if (!c) return; if (up) { own = c; c.born = last; } else { c.free(); vols.delete("own"); making.delete("own"); } }); }
     else if (!here && up && own) own.off = last;
-    up = here; if (own && !up) own.fade = smooth((last - own.off) / 1.2); if (own && !up && (last - own.off > 1.2 || !leg.includes("eye") && key !== "hunt")) drop(); }
+    up = here; if (own && !up) own.fade = smooth((last - own.off) / 1.2); if (own && !up && (still || last - own.off > 1.2 || !leg.includes("eye") && key !== "hunt")) drop(); }
   function smokes(c, e) { const list = [], t = tick; for (const [i, o] of H.objects.entries()) { if (o[0]) continue; if (t < o[4] - 200 || t > o[5] + 40) continue; const v = vols.get(i); if (!v) { volume(i, o.slice(1, 4)); continue; } if (t < o[4] || t > o[5]) continue; v.age = (t - o[4]) / 64; const left = (o[5] - t) / 64; v.fade = smooth(1 - left / 2); list.push(v); }
     if (own) { own.age = still ? 9 : last - own.born; list.push(own); } for (const v of list) { v.d = Math.hypot(...v.lo.map((q, i) => q + v.size[i] / 2 - e[i])); v.far = v.d > 1700; } return list.sort((a, b) => b.d - a.d); }
   function lights(people, high, c) { if (high > .02) for (const q of people) if (q.live) { const C = side[q.v] === 2 ? ATTACK : DEFEND, k = high * q.seen; Scene.put(q.p[0], q.p[1], q.p[2] + 3, 50, 8, C[0], C[1], C[2], .7 * k, 1, 0, 2, 0, 0, 1); trail(q, C, k, c); } }
