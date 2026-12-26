@@ -1,9 +1,9 @@
 // A short card of a player beside the pointer: wherever a link leads to a player. Only for a mouse; the link itself works as always.
-import {h, kids, ava, level, num, calib, trust} from "./ui.js?b725673b";
-import {need, modeName} from "./data.js?b725673b";
-import {st} from "./api.js?b725673b";
-import {five} from "./table.js?b725673b";
-import {tr, heard, high} from "./lang.js?b725673b";
+import {h, kids, ava, level, num, calib, trust} from "./ui.js?d02a2183";
+import {need, modeName} from "./data.js?d02a2183";
+import {st} from "./api.js?d02a2183";
+import {five} from "./table.js?d02a2183";
+import {tr, heard, high} from "./lang.js?d02a2183";
 let box = null, on = null, soon = 0;
 const hide = () => { clearTimeout(soon); on = null; try { box?.hidePopover(); } catch { } };
 function draw() {
