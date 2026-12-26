@@ -1,9 +1,9 @@
 // Who against whom: bars from the middle to both sides, the duels of two players, and every round with the places of the kills on the map.
-import {h, icon, ava, num, choice, clock, GUN} from "./ui.js?ddc8e479";
-import {line, how} from "./match.js?ddc8e479";
-import {table, swing} from "./table.js?ddc8e479";
-import {PLANS} from "./plans.js?ddc8e479";
-import {tr} from "./lang.js?ddc8e479";
+import {h, icon, ava, num, choice, clock, GUN} from "./ui.js?b725673b";
+import {line, how, wing} from "./match.js?b725673b";
+import {table, swing} from "./table.js?b725673b";
+import {PLANS} from "./plans.js?b725673b";
+import {tr} from "./lang.js?b725673b";
 
 // rows: [what, left, right, how it is written, less is better]
 export const duo = rows => h("div.duo", rows.filter(r => r && (r[1] ?? r[2] ?? null) !== null).map(([t, a, b, f, low]) => { const A = Math.max(0, a || 0), B = Math.max(0, b || 0), m = Math.max(A, B, 1e-9), w = a === b ? "" : a > b === !low ? "l" : "r", say = x => x === null || x === undefined ? "–" : f ? f(x) : x; return h("div", h("b", {class: w === "l" ? "on" : ""}, say(a)), h("small", tr(t)), h("b", {class: w === "r" ? "on" : ""}, say(b)), h("i", {style: {"--v": A / m}}), h("i", {style: {"--v": B / m}})); }));
@@ -36,8 +36,8 @@ export function rounds({m, T, name, size, me, again}) {
   const list = h("ol.feed", {"data-k": "feed", onpointermove: e => light(e.target.closest("[data-i]")?.dataset.i), onpointerleave: () => light()}, ev.map(e => e.e ? h("li.bm", h("time", clock(e.t)), icon(e.e === "defuse" ? "kit" : "bomb"), h("span", e.p ? [tag(e.p), " ", tr(FALL[e.e])] : tr(FALL[e.e]))) : h("li", {"data-i": e.j, class: e.a ? of(e.a) : ""}, h("time", clock(e.t)), e.p ? h("i.no", e.j + 1) : h("i.no.no0"), h("span", tag(e.a) || h("b", tr("Без соперника")), e.h && P[e.h] ? h("small", " + " + P[e.h].name) : null), h("em", GUN[e.w] || e.w, e.hs ? h("i.hs", {title: tr("В голову"), role: "img", "aria-label": tr("В голову")}, icon("head")) : null), h("span", tag(e.v)))));
   const cols = [["У", "Убийства", 0], ["С", "Смерти", 1], size > 1 && ["А", "Помощь в убийстве", 2], ["Урон", "Урон за раунд", 3]].filter(Boolean).map(([s, t, k]) => ({s, t, f: p => R.p[p.id]?.[k] ?? 0})).concat({s: "Влияние", t: "Насколько он в этом раунде изменил шанс команды его выиграть", f: p => R.p[p.id]?.[4], v: p => swing(R.p[p.id]?.[4])});
   const sheet = k => table(cols, m.teams[T[k]], {key: "rd" + k, sort: 4, again, first: "Игрок", cls: () => "ab"[k], who: p => h("a", {href: "#/player/" + p.id}, ava(p, "min"), h("b", {class: p.id === me ? "me" : ""}, p.name))});
-  return h("div.rds", {"data-k": "rds"}, bar, h("header.rh", {"data-k": "rh", class: w ? "a" : "b"}, h("button.btn.sq.min", {type: "button", "aria-label": tr("Предыдущий раунд"), disabled: !i, onclick: () => go(i - 1)}, icon("left")), h("h2", tr`Раунд ${i + 1}`), h("button.btn.sq.min", {type: "button", "aria-label": tr("Следующий раунд"), disabled: i === L.length - 1, onclick: () => go(i + 1)}, icon("right")), h("p", icon(how(r)[0]), h("b", name(r[0] - 1)), h("span", tr(how(r)[1])))),
-    h("div.scene2", {"data-k": "sc" + i}, plan(m, R, of, again), h("section.feedw", ev.length ? list : h("p.none", tr("Без убийств")))), h("div.vsides", {"data-k": "vs"}, h("section.a", sheet(0)), h("section.b", sheet(1))));
+  const c = wing(r, T); return h("div.rds", {"data-k": "rds"}, bar, h("div", {class: c, "data-k": "rhw"}, h("header.rh", {"data-k": "rh", class: w ? "a" : "b"}, h("button.btn.sq.min", {type: "button", "aria-label": tr("Предыдущий раунд"), disabled: !i, onclick: () => go(i - 1)}, icon("left")), h("h2", tr`Раунд ${i + 1}`), h("button.btn.sq.min", {type: "button", "aria-label": tr("Следующий раунд"), disabled: i === L.length - 1, onclick: () => go(i + 1)}, icon("right")), h("p", icon(how(r)[0]), h("b", name(r[0] - 1)), h("span", tr(how(r)[1]))))),
+    h("div.scene2", {"data-k": "sc" + i, class: c}, plan(m, R, of, again), h("section.feedw", ev.length ? list : h("p.none", tr("Без убийств")))), h("div.vsides", {"data-k": "vs", class: c}, h("section.a", sheet(0)), h("section.b", sheet(1))));
 }
 rounds.at = null; rounds.deck = null;
 const light = i => { const s = document.querySelector(".plan svg"); if (s) for (const g of s.children) g.classList.toggle("off", i !== undefined && g.dataset.i !== i); };
