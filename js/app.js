@@ -1,11 +1,11 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?1f5a6be1";
-import {st, api, act, onState, passed, login, info, store} from "./api.js?1f5a6be1";
-import {modeName, modeOf, need, forget} from "./data.js?1f5a6be1";
-import {settings} from "./nick.js?1f5a6be1";
-import "./card.js?1f5a6be1";
-import {tr, heard} from "./lang.js?1f5a6be1";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?1f5a6be1"), match: () => import("./match.js?1f5a6be1"), player: () => import("./player.js?1f5a6be1"), lists: () => import("./lists.js?1f5a6be1"), text: () => import("./text.js?1f5a6be1"), nick: () => import("./nick.js?1f5a6be1")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?ddc8e479";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?ddc8e479";
+import {modeName, modeOf, need, forget} from "./data.js?ddc8e479";
+import {settings} from "./nick.js?ddc8e479";
+import "./card.js?ddc8e479";
+import {tr, heard} from "./lang.js?ddc8e479";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?ddc8e479"), match: () => import("./match.js?ddc8e479"), player: () => import("./player.js?ddc8e479"), lists: () => import("./lists.js?ddc8e479"), text: () => import("./text.js?ddc8e479"), nick: () => import("./nick.js?ddc8e479")};
 const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -77,7 +77,7 @@ let mine = false; const turned = () => { const r = st.S?.room, on = r?.phase ===
 function asked() {
   turned(); const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
   if (!ask) { ask = h("dialog.found", {"aria-label": tr("Матч найден"), oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
-  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", tr("Матч найден")), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": tr`Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), tr("Ждём остальных")) : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", tr(st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client")) : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, tr("Принять"))]);
+  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", tr("Матч найден")), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": tr`Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), tr("Ждём остальных")) : r.auto && st.S.client?.on ? h("p.ok", tr("Принимаем автоматически")) : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", tr(st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client")) : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, tr("Принять"))]);
 }
 
 // ---------- friends ----------

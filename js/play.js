@@ -1,12 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, mapName, pic, empty, many, when} from "./ui.js?1f5a6be1";
-import {st, api, act, login, passed, store} from "./api.js?1f5a6be1";
-import {friends, since, left} from "./app.js?1f5a6be1";
-import {modes, modesOn, modeOf, modeName} from "./data.js?1f5a6be1";
-import {line, teamHead, report} from "./match.js?1f5a6be1";
-import {lately} from "./table.js?1f5a6be1";
-import {talk} from "./chat.js?1f5a6be1";
-import {tr, heard, plural, low, high} from "./lang.js?1f5a6be1";
+import {h, icon, ava, trust, level, calib, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?ddc8e479";
+import {st, api, act, login, passed, store} from "./api.js?ddc8e479";
+import {friends, since, left} from "./app.js?ddc8e479";
+import {modes, modesOn, modeOf, modeName} from "./data.js?ddc8e479";
+import {line, teamHead, report} from "./match.js?ddc8e479";
+import {lately} from "./table.js?ddc8e479";
+import {talk} from "./chat.js?ddc8e479";
+import {find} from "./find.js?ddc8e479";
+import {tr, heard, plural, low, high} from "./lang.js?ddc8e479";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
@@ -15,7 +16,7 @@ const crowd = () => { const I = st.info || {}, S = st.S || {}, q = S.queue ?? I.
 const OUT = {mouse: ["Похоже, NAC Client запущен не на том компьютере, с которого вы играете.", ""], slow: ["Мышь работает меньше чем на 1000 Гц.", "Поставьте 1000 Гц в программе мыши."], gaps: ["Данные NAC Client приходили с перебоями.", "Проверьте интернет."]};
 
 // the maps as tall pictures side by side; during the choice they are the buttons
-function maps(list, o = {}) { return h("div", {class: "maps " + (o.c || ""), "data-k": "maps", role: o.pick ? "group" : null, "aria-label": o.pick ? tr("Выбор карты") : null}, list.map((m, i) => { const gone = o.gone?.find(g => g[0] === m), t = [pic(m, false), h("span", mapName(m)), gone ? h("small", o.by?.(gone[1])) : null], c = {class: "map" + (gone ? " gone" : "") + (o.chosen === m ? " chosen" : ""), "data-k": m, style: {"--i": i}}; return o.pick && !gone ? h("button", {...c, type: "button", "aria-label": tr`Убрать ${mapName(m)}`, onclick: () => act("room/ban", {map: m})}, t) : h("div", c, t); })); }
+function maps(list, o = {}) { return h("div", {class: "maps " + (o.c || ""), "data-k": "maps", role: o.pick ? "group" : null, "aria-label": o.pick ? tr("Выбор карты") : null}, list.map((m, i) => { const gone = o.gone?.find(g => g[0] === m), t = [pic(m, false), h("span", mapName(m)), gone ? h("small", o.by?.(gone[1])) : o.odds?.(m)], c = {class: "map" + (gone ? " gone" : "") + (o.chosen === m ? " chosen" : ""), "data-k": m, style: {"--i": i}}; return o.pick && !gone ? h("button", {...c, type: "button", "aria-label": tr`Убрать ${mapName(m)}`, onclick: () => act("room/ban", {map: m})}, t) : h("div", c, t); })); }
 
 export function view(path, again) {
   if (!st.token) return guest(again);
@@ -29,8 +30,8 @@ export function view(path, again) {
       h("div.dock", h("div.seats", {class: "n" + Math.max(M.size, P.who.length)}, Array.from({length: Math.max(M.size, P.who.length)}, (_, i) => seat(i)), M.size === 1 && P.who.length === 1 ? [h("i.vs", {"aria-hidden": "true"}), h("div.seat.any", h("span.ava.q", "?"), h("div", h("b", tr("Соперник"))))] : null),
         over ? h("p.halt", {"data-k": "over", role: "alert"}, icon("friends"), h("span", why)) : null,
         t !== null ? h("button.btn.play.stop", {type: "button", "data-k": "go", onclick: () => act("queue/leave")}, h("span", tr("Остановить поиск")), h("b", clock(t))) : busy ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: true}, tr("Вы в матче")) : chief && lacks() && !st.info?.demo && !S.fine ? aged() ? h("button.btn.go.play", {type: "button", "data-k": "renew", onclick: renew}, tr("Обновить NAC")) : h("a.btn.go.play", {"data-k": "need", href: "#/start"}, tr("Запустите NAC")) : chief ? h("button.btn.go.play", {type: "button", "data-k": "go", disabled: !!why, onclick: () => act("queue/join?mode=" + M.id)}, tr("Найти матч")) : h("div.follow", {"data-k": "go"}, h("p", tr("Поиск начинает "), h("b", P.who[0].name)), h("button.btn", {type: "button", onclick: () => act("party/leave")}, tr("Выйти из группы"))))),
-    notes(S, P, over || lacks() && /NAC/.test(why) ? "" : why, chief), lacks() ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", tr(aged() ? "Вышла новая версия NAC Client" : "Для игры на наших серверах нужен NAC Client"))), h("div.acts", aged() ? h("button.btn.go", {type: "button", onclick: renew}, tr("Обновить")) : program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null, aged() ? program() ? h("a.btn", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null : h("a.btn", {href: "#/start"}, tr("Как подключить")))) : null,
-    h("div.under", {"data-k": "under"}, last(S), S.client?.link && !S.client.must && !S.me.trust ? h("a.last", {"data-k": "raise", href: "#/start"}, icon("shield"), h("span", h("b", tr("Повысить доверие"))), icon("right")) : null, running(), me(S, M))];
+    notes(S, P, over || lacks() && /NAC/.test(why) || S.me.prime === false && /Prime/.test(why) ? "" : why, chief), S.me.prime === false ? h("section.getnac", {"data-k": "prime"}, icon("shield"), h("div", h("h2", tr("Для игры на наших серверах нужен Prime"))), h("div.acts", h("a.btn.go", {href: "https://store.steampowered.com/app/730", target: "_blank", rel: "noopener"}, tr("Купить в Steam")), h("button.btn", {type: "button", onclick: () => act("prime", {}, "Проверим, когда вы зайдёте на сервер")}, tr("Prime уже куплен")))) : null, lacks() ? h("section.getnac", {"data-k": "getnac"}, icon("shield"), h("div", h("h2", tr(aged() ? "Вышла новая версия NAC Client" : "Для игры на наших серверах нужен NAC Client"))), h("div.acts", aged() ? h("button.btn.go", {type: "button", onclick: renew}, tr("Обновить")) : program() ? h("a.btn.go", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null, aged() ? program() ? h("a.btn", {href: program(), rel: "noopener"}, icon("down"), tr("Скачать")) : null : h("a.btn", {href: "#/start"}, tr("Как подключить")))) : null,
+    busy ? null : find(M, again), h("div.under", {"data-k": "under"}, last(S), S.client?.link && !S.client.must && !S.me.trust ? h("a.last", {"data-k": "raise", href: "#/start"}, icon("shield"), h("span", h("b", tr("Повысить доверие"))), icon("right")) : null, running(), me(S, M))];
 }
 const rule = M => h("p", tr`До ${M.win} выигранных раундов`);
 // before the login: the same place with one button
@@ -66,15 +67,22 @@ function room(S, r, again) {
   const sheet = i => lately(i === null ? T.flatMap(j => r.teams[j]) : r.teams[i], {key: "room" + i, again, me: S.me.id, size: M.size, cap: r.cap, live: r.phase === "live" ? r.live?.players || {} : null, away: r.live?.away, cls: p => r.teams[mine].includes(p) ? "a" : "b"});
   const off = lacks() && !st.info?.demo, out = OUT[r.kick], stop = out || off ? h("p.halt", {"data-k": "halt", role: "alert"}, icon("shield"), h("span", out && !off ? [h("b", tr(out[0]) + " "), tr(out[1])] : tr("Для игры на наших серверах нужен NAC Client.")), off ? h("a.btn.min", {href: "#/start"}, tr("Как подключить")) : null) : null;
   const tables = () => h("div.tables", {"data-k": "tables"}, M.size === 1 ? sheet(null) : T.map(i => h("section", {"data-k": "t" + i}, teamHead(r, i, name(i)), sheet(i))));
-  const veto = r.phase === "veto", live = r.phase === "live", T = [mine, 1 - mine], x = /^(?:password (\S+); )?connect (\S+)/.exec(r.connect || "");
+  const own = S.client?.on, soon = own && S.me.auto?.join && !r.live?.players?.[S.me.id] && !r.live?.round && s > 75 ? s - 75 : 0; const veto = r.phase === "veto", live = r.phase === "live", T = [mine, 1 - mine], x = /^(?:password (\S+); )?connect (\S+)/.exec(r.connect || "");
   if (veto) return [turn ? "Ваш ход" : "Выбор карты", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " veto"}, h("div.top", {"data-k": "top", class: turn ? "turn" : ""}, h("small", turn ? tr("Ваш ход") : modeName(r.mode)), turn ? h("h1", {"data-k": "h" + r.gone.length, role: "status"}, tr("Уберите карту")) : h("h1", {"data-k": "wait"}, tr("Выбирает соперник")), h("p.count", {class: s < 6 ? "hurry" : ""}, Math.ceil(s))), stop,
-    h("div.beside", {"data-k": "beside"}, maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, by: i => tr(i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник")}), talk(r, mine, again)), tables())];
+    h("div.beside", {"data-k": "beside"}, maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, odds: odds(r, mine, M.size === 1), by: i => tr(i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник")}), talk(r, mine, again)), tables())];
   // the match: the two sides left and right of the score, below them the rounds and who is stronger
   const a = r.score[mine], b = r.score[1 - mine], solo = M.size === 1, k = p => r.live?.players?.[p.id];
   const rival = i => { const p = r.teams[i][0], [K, D] = k(p) || []; return solo ? h("a.rival", {href: "#/player/" + p.id, target: "_blank", class: i === mine ? "we" : "they"}, ava(p, "big"), h("span", h("b", p.name, trust(p)), h("small", level(p), p.cal ? h("span", h("span.word", tr("Калибровка, ")), p.cal.join(tr(" из "))) : p.rating), live && K !== undefined ? h("em", many(K, "убийство", "убийства", "убийств")) : null)) : h("div.rival", {class: i === mine ? "we" : "they"}, h("span.pile", r.teams[i].map(p => ava(p))), h("b", name(i))); };
   return ["Ваш матч", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " " + r.phase}, h("div.scene-pic", {"data-k": "pic"}, pic(r.map, false)),
     h("div.board", {"data-k": "board"}, rival(mine), h("div.top", h("small", `${modeName(r.mode)}, ${mapName(r.map)}`), live ? h("p.score", h("b", a), h("i", ":"), h("b", b)) : [h("h1", {"data-k": "prep"}, tr("Готовим сервер")), h("div.wait", {"data-k": "wait", role: "status", "aria-label": tr("Загрузка")})], h("p", !live ? null : heard(r.live?.why) || (r.live?.round ? tr`Раунд ${r.live.round}` : s > 0 ? tr`Зайти нужно за ${clock(s)}` : ""))), rival(1 - mine)), stop,
-    live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`}, icon("server"), tr("Зайти на сервер")) : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), tr("Команда для консоли")) : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), tr("Пожаловаться")) : null) : null,
+    live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`, onclick: own ? enter : null}, icon("server"), tr("Зайти на сервер")) : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), tr("Команда для консоли")) : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), tr("Пожаловаться")) : null, soon ? h("small.soon", {"data-k": "soon"}, tr`Игра откроется сама через ${clock(soon)}`) : null) : null,
     h("div.beside", {"data-k": "beside"}, tables(), talk(r, mine, again)), r.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", tr("Раунды")), line(r, T, name)) : null)];
+}
+// the program on his computer opens the game: the browser need not ask. When it does not answer, the usual way
+async function enter(e) { e.preventDefault(); const to = e.currentTarget.href; try { await api("room/launch", {}); toast("Открываем игру"); } catch { location.href = to; } }
+// at the choice of the map: in how many percent of their matches there both sides have won, and how many matches that were
+function odds(r, mine, solo) {
+  const T = [mine, 1 - mine], has = r.stat?.some(t => Object.values(t).some(x => x[0])); if (!has) return null;
+  return m => h("span.odds", T.map(i => { const [n, w] = r.stat[i]?.[m] || [0, null]; return h("span", {class: i === mine ? "a" : "b"}, h("i", tr(i === mine ? solo ? "Вы" : "Мы" : solo ? "Соперник" : "Соперники")), h("b", n ? w + "%" : "–"), h("em", n ? many(n, "матч", "матча", "матчей") : tr("нет игр"))); }));
 }
 const order = M => (a, b) => { const l = M.maps; return l.indexOf(a) - l.indexOf(b); };

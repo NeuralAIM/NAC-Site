@@ -1,6 +1,8 @@
 // The English words. first.js loads this file only for those who read English, before the page itself; the keys are the Russian words of the code (lang.js).
 window.NAC_EN = {
   words: {
+    // ---------- the search for a party, Prime, what the program does by itself ----------
+    "Поиск группы": "Party finder", "Создать": "Create", "Ваша группа": "Your party", "Любой уровень": "Any level", "Уровень {}": "Level {}", "Уровень {}–{}": "Level {}–{}", "Уровень игроков": "Level of players", "Новая группа": "New party", "Вступить": "Join", "Пока никто не собирает группу": "Nobody is looking for players yet", "Для игры на наших серверах нужен Prime": "You need Prime to play on our servers", "Купить в Steam": "Buy on Steam", "Prime уже куплен": "I already have Prime", "Проверим, когда вы зайдёте на сервер": "We’ll check it when you join a server", "На аккаунте Steam должен быть куплен Prime.": "Your Steam account needs to have Prime.", "Игра откроется сама через {}": "The game will open by itself in {}", "Открываем игру": "Opening the game", "нет игр": "no matches", "Мы": "Us", "Принимаем автоматически": "Accepting automatically", "Принимать матч автоматически": "Accept matches automatically", "Заходить на сервер автоматически": "Join the server automatically",
     // ---------- the first page ----------
     "К содержанию": "Skip to content", "Загружаем карту": "Loading the map", "NAC, на первую страницу": "NAC, home", "Разделы": "Sections", "Рейтинг": "Ranking", "Матчи": "Matches", "Правила": "Rules",
     "CS2, где читы теряют смысл": "CS2 where cheats are pointless", "Войти через Steam": "Sign in with Steam", "Войти": "Sign in", " через Steam": " with Steam", "Посмотреть в деле": "See it in action", "Листайте вниз": "Scroll down",
@@ -96,6 +98,7 @@ window.NAC_EN = {
   many: {"день": ["day", "days"], "игровой день": ["day played", "days played"], "матч": ["match", "matches"], "матчу": ["match", "matches"], "минута": ["minute", "minutes"], "убийство": ["kill", "kills"], "человек": ["player", "players"], "играет": ["playing", "playing"]},
   // what the service says (api/src), the first letter small and without the last point
   said: {
+    "на аккаунте Steam нет Prime": "no Prime on the Steam account", "создатель убрал вас из этой группы": "the party leader has removed you from this party", "эта группа уже закрыта": "this party is closed", "открыть группу может только её создатель": "only the party leader can open the party", "закрыть группу может только её создатель": "only the party leader can close the party", "неверный уровень": "wrong level", "в этом режиме играют поодиночке": "this mode is played solo", "NAC Client сейчас не отвечает": "NAC Client isn’t responding right now",
     "аккаунт заблокирован": "account banned", "аккаунт не заблокирован": "this account isn’t banned", "античит площадки сейчас не отвечает": "the anti-cheat isn’t responding right now", "античит сейчас недоступен. Попробуйте позже": "the anti-cheat is unavailable right now. Try again later", "апелляция уже отправлена, её ещё рассматривают": "you’ve already sent an appeal, it’s still under review",
     "в группе уже пять человек": "the party already has five players", "в группе": "in a party", "в матче": "in a match", "ищет матч": "searching", "в друзьях может быть не больше 200 человек": "you can have up to 200 friends", "войдите через Steam": "sign in with Steam", "вход устарел. Попробуйте ещё раз": "sign-in expired. Try again", "вы уже пожаловались на этого игрока": "you’ve already reported this player", "выберите причину": "pick a reason",
     "для игры на наших серверах нужен NAC Client": "you need NAC Client to play on our servers", "обновите NAC Client": "update NAC Client", "друг сейчас не на сайте": "your friend isn’t on the site right now", "записи этого матча нет": "there is no demo of this match", "запись доступна только тем, кто играл в этом матче": "only players of this match can download the demo", "игровой сервер не запустился": "the game server didn’t start",
@@ -110,6 +113,9 @@ window.NAC_EN = {
   like: [
     [/^(\d) на (\d)$/, (w, a, b) => `${a}v${b}`],
     [/^NAC заблокировал (.+?)(\. Матч отменён)?$/, (w, n, c) => `NAC banned ${n}` + (c ? ". Match cancelled" : "")],
+    [/^Нет Prime: (.+)$/, (w, n) => `No Prime: ${n}`],
+    [/^[Нн]ужен уровень (\d+)$/, (w, a) => `level ${a} needed`],
+    [/^[Нн]ужен уровень от (\d+) до (\d+)$/, (w, a, b) => `level ${a} to ${b} needed`],
     [/^(?:Матч отменён, не|Не) пришли: (.+)$/, (w, n) => `Didn’t show up: ${n}`],
     [/^Ждём: (.+)\. Осталось (\d+) с$/, (w, n, s) => `Waiting for ${n}. ${s} s left`],
     [/^Команда (.+) не вернулась\. Матч окончен, победа соперников$/, (w, n) => `Team ${n} didn’t come back. Match over, the opponents win`],
@@ -120,7 +126,7 @@ window.NAC_EN = {
     [/^Группа не соответствует требованиям: в режиме (.+) играют поодиночке$/, (w, m) => `Your party doesn’t fit: ${w(m)} is played solo`],
     [/^Группа не соответствует требованиям: в режиме (.+) в ней может быть не больше (\d+) человек$/, (w, m, n) => `Your party doesn’t fit: ${w(m)} allows up to ${n} players`],
     [/^Вы: (.+)$/, (w, x) => `You: ${w(x)}`],
-    [/^(.{1,40}?): (сайт закрыт|аккаунт заблокирован|запрет на поиск .+|для игры .+|обновите .+|античит .+)$/, (w, n, x) => `${n}: ${w(x)}`]
+    [/^(.{1,40}?): (сайт закрыт|аккаунт заблокирован|запрет на поиск .+|на аккаунте .+|для игры .+|обновите .+|античит .+)$/, (w, n, x) => `${n}: ${w(x)}`]
   ]
 };
 // The words that stand in index.html: they are changed while the page is being read, before it is painted
