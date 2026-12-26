@@ -1,8 +1,9 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?623f9d51";
-import {st, api, act, onState, passed, login, logout, info} from "./api.js?623f9d51";
-import {modeName, modeOf} from "./data.js?623f9d51";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?623f9d51"), match: () => import("./match.js?623f9d51"), player: () => import("./player.js?623f9d51"), lists: () => import("./lists.js?623f9d51"), text: () => import("./text.js?623f9d51"), nick: () => import("./nick.js?623f9d51")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast} from "./ui.js?eca222ed";
+import {st, api, act, onState, passed, login, logout, info} from "./api.js?eca222ed";
+import {modeName, modeOf} from "./data.js?eca222ed";
+import {tr, heard} from "./lang.js?eca222ed";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?eca222ed"), match: () => import("./match.js?eca222ed"), player: () => import("./player.js?eca222ed"), lists: () => import("./lists.js?eca222ed"), text: () => import("./text.js?eca222ed"), nick: () => import("./nick.js?eca222ed")};
 const LINKS = [["play", "play", "Играть"], ["me", "person", "Профиль"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -24,21 +25,22 @@ async function join(code) {      // a link of a party: first the login, then in
 }
 export const since = () => st.S?.party && st.S.party.since !== null && st.S.party.since !== undefined ? st.S.party.since + passed() : null, left = r => Math.max(0, r.left - passed());
 
+const langs = () => h("button.lang", {type: "button", "data-k": "lang", "aria-label": "RU / EN"}, h("span", "RU"), h("span", "EN"));      // the click: lang.js
 function build() {
-  root = document.getElementById("app"); root.append(h("a.bar-logo", {href: "#/play", "aria-label": "NAC"}, mark(), h("b", "NAC")), h("nav#rail", {"aria-label": "Разделы"}), h("main#page", {tabindex: -1}), h("aside#side", {"aria-label": "Друзья"}), h("div#now")); onState(draw);
+  root = document.getElementById("app"); root.append(h("a.bar-logo", {href: "#/play", "aria-label": "NAC"}, mark(), h("b", "NAC")), langs(), h("nav#rail", {"aria-label": tr("Разделы")}), h("main#page", {tabindex: -1}), h("aside#side", {"aria-label": tr("Друзья")}), h("div#now")); onState(draw);
   addEventListener("keydown", e => { if (e.key === "Escape" && drawer) { drawer = false; draw(); } });
 }
 export function friends(x = true) { drawer = x; draw(); if (x) $("#side input")?.focus({preventScroll: true}); }
 
 export function draw() {
   if (!root || !on) return; if (ended() || lead()) return; const S = st.S, here = path[0], mine = here === "me" || here === "player" && path[1] === S?.me.id, news = S ? S.asks.length + S.invites.length : 0;
-  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": "NAC, на первую страницу"}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === (here === "room" ? "play" : here)) ? "page" : null}, icon(i), h("span", t))),
-    st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", "Друзья"), news ? h("i.dot", {role: "img", "aria-label": `Новых: ${news}`}, news) : null) : null,
-    st.token ? h("button.out", {type: "button", "data-k": "out", onclick: logout}, icon("out"), h("span", "Выйти")) : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", "Войти"))]);
+  kids($("#rail"), [h("a.logo", {href: st.token ? "#/play" : "#/", "aria-label": tr("NAC, на первую страницу")}, mark()), ...LINKS.map(([k, i, t]) => h("a", {href: "#/" + k, "data-k": k, "aria-current": (k === "me" ? mine : k === (here === "room" ? "play" : here)) ? "page" : null}, icon(i), h("span", tr(t)))),
+    st.token ? h("button.pals", {type: "button", "data-k": "pals", "aria-expanded": String(drawer), onclick: () => friends(!drawer)}, icon("friends"), h("span", tr("Друзья")), news ? h("i.dot", {role: "img", "aria-label": tr`Новых: ${news}`}, news) : null) : null, langs(),
+    st.token ? h("button.out", {type: "button", "data-k": "out", onclick: logout}, icon("out"), h("span", tr("Выйти"))) : h("button.in", {type: "button", "data-k": "in", onclick: login}, icon("person"), h("span", tr("Войти")))]);
   root.classList.toggle("drawer", drawer); root.classList.toggle("guest", !st.token);
   const naming = !!S?.me.ask && !S.room, n = naming ? "nick" : PAGES[here], m = LOADED[n]; root.classList.toggle("naming", naming);      // the first visit: how the others will see him, then the page he wanted
-  if (m) { const [t, ...body] = [m.view(path, draw)].flat(1); kids($("#page"), body); $("#page").dataset.at = naming ? n : here; title = t; } else { kids($("#page"), [h("div.wait", {"data-k": "wait"})]); LOAD[n]().then(x => { LOADED[n] = x; draw(); }, e => { console.error(e); kids($("#page"), [empty("Страница не открылась", "Проверьте интернет и обновите её.")]); }); }
-  side(); now(); asked(); document.title = (S?.room?.phase === "accept" && !S.room.me ? "Матч найден! " : "") + (title ? title + ", NAC" : "NAC");
+  if (m) { const [t, ...body] = [m.view(path, draw)].flat(1); kids($("#page"), body); $("#page").dataset.at = naming ? n : here; title = here === "player" || here === "me" ? t : tr(t); } else { kids($("#page"), [h("div.wait", {"data-k": "wait"})]); LOAD[n]().then(x => { LOADED[n] = x; draw(); }, e => { console.error(e); kids($("#page"), [empty("Страница не открылась", "Проверьте интернет и обновите её.")]); }); }
+  side(); now(); asked(); document.title = (S?.room?.phase === "accept" && !S.room.me ? tr("Матч найден! ") : "") + (title ? title + ", NAC" : "NAC");
 }
 
 // his match has a page of its own: he gets there once by himself, afterwards "play" is open to him as always
@@ -55,7 +57,7 @@ function ended() {
 
 // ---------- what goes on while another page is open ----------
 function now() {
-  const r = st.S?.room, t = since(), there = path[0] === (r ? "room" : "play"); kids($("#now"), [st.off ? h("p.off", {"data-k": "off", role: "status"}, "Нет связи с площадкой. Пробуем снова") : null, over && !r ? h("a.go-on", {"data-k": "over", href: "#/match/" + over, onclick: () => { over = null; }}, icon("flag"), h("span", "Матч окончен, посмотреть итоги"), icon("right")) : null, there || !(r && r.phase !== "accept" || t !== null) ? null : h("a.go-on", {"data-k": "on", href: r ? "#/room" : "#/play"}, h("i.live"), r ? h("span", {veto: "Идёт выбор карты", start: "Сервер готовится", live: `Ваш матч, ${r.score.join(":")}`}[r.phase] || "Ваш матч") : h("span", "Ищем матч, " + clock(t)), icon("right"))]);
+  const r = st.S?.room, t = since(), there = path[0] === (r ? "room" : "play"); kids($("#now"), [st.off ? h("p.off", {"data-k": "off", role: "status"}, tr("Нет связи с площадкой. Пробуем снова")) : null, over && !r ? h("a.go-on", {"data-k": "over", href: "#/match/" + over, onclick: () => { over = null; }}, icon("flag"), h("span", tr("Матч окончен, посмотреть итоги")), icon("right")) : null, there || !(r && r.phase !== "accept" || t !== null) ? null : h("a.go-on", {"data-k": "on", href: r ? "#/room" : "#/play"}, h("i.live"), r ? h("span", {veto: tr("Идёт выбор карты"), start: tr("Сервер готовится"), live: tr`Ваш матч, ${r.score.join(":")}`}[r.phase] || tr("Ваш матч")) : h("span", tr`Ищем матч, ${clock(t)}`), icon("right"))]);
 }
 
 // ---------- the match is found ----------
@@ -66,20 +68,20 @@ addEventListener("pointerdown", () => { try { speaker(); sound.resume(); } catch
 let mine = false; const turned = () => { const r = st.S?.room, on = r?.phase === "veto" && r.cap[r.turn] === st.S.me.id; if (on && !mine) bell(.3, "nac-turn"); mine = on; };      // his turn to take a map away
 function asked() {
   turned(); const r = st.S?.room; if (!r || r.phase !== "accept") { if (ask) { ask.close(); ask.remove(); ask = null; } return; }
-  if (!ask) { ask = h("dialog.found", {"aria-label": "Матч найден", oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
-  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", "Матч найден"), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": `Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), "Ждём остальных") : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client") : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, "Принять")]);
+  if (!ask) { ask = h("dialog.found", {"aria-label": tr("Матч найден"), oncancel: e => e.preventDefault()}); document.body.append(ask); ask.showModal(); rang = 0; } if (!r.me && performance.now() - rang > 10000) { rang = performance.now(); bell(); }
+  const s = left(r), all = r.size ? r.size * 2 : 10; kids(ask, [h("h2", tr("Матч найден")), h("p", modeName(r.mode)), ring(s / 30, h("b", Math.ceil(s)), s < 8 ? "hurry" : ""), h("div.yes", {role: "img", "aria-label": tr`Приняли ${r.yes} из ${all}`}, Array.from({length: all}, (_, i) => h("i", {class: i < r.yes ? "on" : ""}))), r.me ? h("p.ok", icon("check"), tr("Ждём остальных")) : st.S.client?.must && !st.S.client.on && !st.info?.demo ? h("p.bad", tr(st.S.client.old ? "Обновите NAC Client" : "Для игры на наших серверах нужен NAC Client")) : h("button.btn.go.big", {type: "button", autofocus: true, onclick: () => act("room/accept")}, tr("Принять"))]);
 }
 
 // ---------- friends ----------
 let hunt = 0; function search(v) { word = v; clearTimeout(hunt); if (v.trim().length < 2) { found = null; return draw(); } hunt = setTimeout(async () => { try { const d = await api("find?v=" + encodeURIComponent(v.trim())); if (word === v) found = d.players; } catch (e) { found = []; toast(e.message, true); } draw(); }, 280); }
-const man = (p, note, ...b) => h("div.man", {"data-k": p.id, class: p.on === false ? "gone" : ""}, h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", p.name), note ? h("small", {class: p.on && !p.busy ? "here" : ""}, note) : null)), ...b), quick = (i, t, f, go) => h("button", {type: "button", class: "btn sq min" + (go ? " go" : ""), title: t, "aria-label": t, onclick: f}, icon(i));
+const man = (p, note, ...b) => h("div.man", {"data-k": p.id, class: p.on === false ? "gone" : ""}, h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", p.name), note ? h("small", {class: p.on && !p.busy ? "here" : ""}, note) : null)), ...b), quick = (i, t, f, go) => h("button", {type: "button", class: "btn sq min" + (go ? " go" : ""), title: tr(t), "aria-label": tr(t), onclick: f}, icon(i));
 function side() {
   const S = st.S, e = $("#side"); if (!S) return kids(e, []); const solo = modeOf(S.party.mode).size === 1; const inside = new Set(S.party.who.map(p => p.id)), on = S.friends.filter(p => p.on), off = S.friends.filter(p => !p.on);
-  kids(e, [h("header", h("h2", "Друзья"), h("button.btn.sq.quiet.shut", {type: "button", "aria-label": "Закрыть", onclick: () => friends(false)}, icon("x"))), h("label.search", icon("search"), h("input", {type: "search", placeholder: "Найти игрока", "aria-label": "Найти игрока по имени", maxlength: 40, oninput: e => search(e.target.value)})),
-    found ? h("section", {"data-k": "found"}, h("h3", "Нашлось"), found.length ? found.map(p => man(p, null, p.id !== S.me.id && !S.friends.some(f => f.id === p.id) ? quick("plus", "Добавить в друзья", () => act("friend/add", {v: p.id}, "Запрос отправлен")) : null)) : h("p.none", "Такого имени нет")) : null,
-    S.invites.length ? h("section", {"data-k": "inv"}, h("h3", "Зовут играть"), S.invites.map(p => man({...p, on: true}, "ждёт " + Math.ceil(Math.max(0, p.left - passed())) + " с", quick("check", "Пойти", () => act("friend/come", {v: p.id}, "Вы в группе"), true), quick("x", "Отказаться", () => act("friend/stay", {v: p.id}))))) : null,
-    S.asks.length ? h("section", {"data-k": "asks"}, h("h3", "Хотят дружить"), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
-    on.length ? h("section", {"data-k": "on"}, h("h3", `В сети, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? "в вашей группе" : p.busy || "в сети", solo || inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
-    off.length ? h("section", {"data-k": "off"}, h("h3", "Не в сети"), off.map(p => man(p, null))) : null,
-    solo ? null : h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), "Ссылка на группу")]);
+  kids(e, [h("header", h("h2", tr("Друзья")), h("button.btn.sq.quiet.shut", {type: "button", "aria-label": tr("Закрыть"), onclick: () => friends(false)}, icon("x"))), h("label.search", icon("search"), h("input", {type: "search", placeholder: tr("Найти игрока"), "aria-label": tr("Найти игрока по имени"), maxlength: 40, oninput: e => search(e.target.value)})),
+    found ? h("section", {"data-k": "found"}, h("h3", tr("Нашлось")), found.length ? found.map(p => man(p, null, p.id !== S.me.id && !S.friends.some(f => f.id === p.id) ? quick("plus", "Добавить в друзья", () => act("friend/add", {v: p.id}, "Запрос отправлен")) : null)) : h("p.none", tr("Такого имени нет"))) : null,
+    S.invites.length ? h("section", {"data-k": "inv"}, h("h3", tr("Зовут играть")), S.invites.map(p => man({...p, on: true}, tr`ждёт ${Math.ceil(Math.max(0, p.left - passed()))} с`, quick("check", "Пойти", () => act("friend/come", {v: p.id}, "Вы в группе"), true), quick("x", "Отказаться", () => act("friend/stay", {v: p.id}))))) : null,
+    S.asks.length ? h("section", {"data-k": "asks"}, h("h3", tr("Хотят дружить")), S.asks.map(p => man(p, null, quick("check", "Принять", () => act("friend/add", {v: p.id}, "Теперь вы друзья"), true), quick("x", "Отклонить", () => act("friend/remove", {v: p.id}))))) : null,
+    on.length ? h("section", {"data-k": "on"}, h("h3", tr`В сети, ${on.length}`), on.map(p => man(p, inside.has(p.id) ? tr("в вашей группе") : heard(p.busy) || tr("в сети"), solo || inside.has(p.id) || p.busy === "в матче" ? null : quick("mail", "Позвать в группу", () => act("friend/invite", {v: p.id}, "Приглашение отправлено"))))) : null,
+    off.length ? h("section", {"data-k": "off"}, h("h3", tr("Не в сети")), off.map(p => man(p, null))) : null,
+    solo ? null : h("button.btn.line.wide", {type: "button", "data-k": "link", onclick: () => copy(`${location.origin}${location.pathname}#/party/${S.party.code}`, "Ссылка на группу скопирована")}, icon("link"), tr("Ссылка на группу"))]);
 }

@@ -1,6 +1,6 @@
 // The heavy files of the first page. In the internet they come from mirrors of the repository (NAC_FILES in config.js, written by tools/publish.ps1): GitHub Pages itself gives some visitors only 200 KB a second.
 // A source that is slow or silent gets a rival, the first whole file wins. Last comes the site itself.
-const MB = {"a/mirage1.bin": 4.5, "a/mirage2.bin": 5.4, "a/crew.bin": 5, "a/mirage1_s.bin": 3.4, "a/mirage2_s.bin": 4.6, "a/crew_s.bin": 3.3, "a/round.bin": .2, "a/asks.bin": .16}, BASES = [...(window.NAC_FILES || []), ""], jobs = new Map(); let told = null, all = false;
+const MB = {"a/mirage1.bin": 4.9, "a/mirage2.bin": 5.6, "a/crew.bin": 5, "a/mirage1_s.bin": 3.9, "a/mirage2_s.bin": 5, "a/crew_s.bin": 3.3, "a/round.bin": .2, "a/asks.bin": .16}, BASES = [...(window.NAC_FILES || []), ""], jobs = new Map(); let told = null, all = false;
 export const progress = f => { told = f; tell(); }, whole = () => { all = true; tell(); };      // whole: from now on the files that come after the first picture count too
 const tell = () => { let a = 0, b = 0; for (const j of jobs.values()) if (all || !j.late) { a += Math.min(j.have, j.size); b += j.size; } told?.(b ? a / b : 0); };
 // after: this file waits until that one has (almost) come, so that the first picture gets the whole line for itself

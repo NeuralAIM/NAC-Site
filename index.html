@@ -9,9 +9,9 @@
 <meta property="og:title" content="NAC - NeuralAntiCheat"><meta property="og:description" content="Матчи CS2 с рейтингом и сезонами. Врагов за стеной сервер не присылает, поэтому WH нечего показать, а аимбот находит нейросеть: она проверяет каждый бой."><meta property="og:type" content="website"><meta property="og:image" content="https://aimbot.pro/a/poster.webp"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="a/wide.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="a/text.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css?623f9d51"><link rel="stylesheet" href="css/land.css?623f9d51"><link rel="stylesheet" href="css/app.css?623f9d51">
-<script src="config.js?623f9d51"></script><script src="js/first.js?623f9d51"></script>
-<script type="module" src="js/main.js?623f9d51"></script><link rel="modulepreload" href="js/ui.js?623f9d51"><link rel="modulepreload" href="js/api.js?623f9d51"><link rel="modulepreload" href="js/land.js?623f9d51"><link rel="modulepreload" href="js/files.js?623f9d51"><link rel="modulepreload" href="js/bar.js?623f9d51">
+<link rel="stylesheet" href="css/base.css?eca222ed"><link rel="stylesheet" href="css/land.css?eca222ed"><link rel="stylesheet" href="css/app.css?eca222ed">
+<script src="config.js?eca222ed"></script><script src="js/first.js?eca222ed"></script>
+<script type="module" src="js/main.js?eca222ed"></script><link rel="modulepreload" href="js/ui.js?eca222ed"><link rel="modulepreload" href="js/api.js?eca222ed"><link rel="modulepreload" href="js/lang.js?eca222ed"><link rel="modulepreload" href="js/land.js?eca222ed"><link rel="modulepreload" href="js/files.js?eca222ed"><link rel="modulepreload" href="js/bar.js?eca222ed">
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -20,6 +20,7 @@
   <header id="head">
     <a class="logo" href="#/" aria-label="NAC, на первую страницу"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="disc" d="M17 5a11 11 0 0 0 0 22z"/><path class="wall" d="M20 3h4v26h-4z"/></svg><b>NAC</b></a>
     <nav aria-label="Разделы"><a href="#/top">Рейтинг</a><a href="#/matches">Матчи</a><a href="#/rules">Правила</a></nav>
+    <button class="lang" type="button" aria-label="RU / EN"><span>RU</span><span>EN</span></button>
     <button class="btn enter" type="button"></button>
   </header>
   <main id="main">
@@ -30,6 +31,7 @@
         <div class="acts"><button class="btn go big enter" type="button">Войти через Steam</button><a class="btn big glass" href="#round" data-jump>Посмотреть в деле</a></div>
       </div>
       <div class="legend"><span class="clock" id="clock">0:00</span><span>Ваш раунд на Mirage</span><i class="t"></i><span>атака<b id="left-t"></b></span><i class="ct"></i><span>защита<b id="left-ct"></b></span></div>
+      <a class="down" href="#round" data-jump tabindex="-1" aria-hidden="true"><span>Листайте вниз</span><i></i></a>
     </section>
 
     <section id="round" class="stage" data-cam="plan" aria-labelledby="round-h">
@@ -46,7 +48,7 @@
           <span class="tag l">Обычный сервер<em>, чит включён</em></span><span class="tag r">NAC<em>, чит включён</em></span>
           <span class="edge" aria-hidden="true"></span>
         </div>
-        <div class="say"><h2 id="walls-h">Чит включён. Рисовать некого</h2><p>Врага, которого не видно, сервер вам не присылает.</p><div class="tools" id="tools"></div></div>
+        <div class="say"><h2 id="walls-h">Чит включён, а смысл?</h2><p>Врага, которого не видно, сервер вам не присылает.</p><div class="tools" id="tools"></div></div>
       </div>
     </section>
 
@@ -104,6 +106,6 @@
   <footer><span>NAC, NeuralAntiCheat</span><a href="#/rules">Правила</a><a href="#/rules/data">Какие данные собираем</a><span>Не связаны с Valve и Steam</span></footer>
 </div>
 <div id="app" hidden></div>
-<noscript><p class="nojs">Для входа, матчей и рейтинга нужен JavaScript.</p></noscript>
+<noscript><p class="nojs">Для входа, матчей и рейтинга нужен JavaScript. You need JavaScript to sign in and play.</p></noscript>
 </body>
 </html>

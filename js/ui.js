@@ -1,5 +1,6 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?623f9d51";
+import {st} from "./api.js?eca222ed";
+import {tr, en, LOCALE, plural} from "./lang.js?eca222ed";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
@@ -42,9 +43,9 @@ export const mark = () => h("svg", {class: "mark", viewBox: "0 0 32 32", "aria-h
 const arc = (i, r = 17) => { const a = (-90 + 36 * i + 5) * Math.PI / 180, b = (-90 + 36 * (i + 1) - 5) * Math.PI / 180, f = x => (20 + x).toFixed(2); return `M${f(r * Math.cos(a))} ${f(r * Math.sin(a))}A${r} ${r} 0 0 1 ${f(r * Math.cos(b))} ${f(r * Math.sin(b))}`; };
 export const LEVELS = [0, 700, 850, 950, 1050, 1150, 1275, 1425, 1600, 1800];
 export const levelOf = r => LEVELS.filter(x => r >= x).length;
-export const calib = ([n, of]) => `Калибровка, ${n} из ${of}`;
-export const VOID = "не в счёт";      // a match against a cheater in the calibration
-export const level = (p, c = "") => { const k = p.cal, l = k ? Math.round(10 * k[0] / k[1]) : typeof p === "number" ? p : p.level, t = k ? calib(k) : `Уровень ${l} из 10`; return h("span", {class: `lvl ${k ? "lc" : "l" + l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, k ? "?" : l)); };
+export const calib = ([n, of]) => tr`Калибровка, ${n} из ${of}`;
+export const VOID = tr("не в счёт");      // a match against a cheater in the calibration
+export const level = (p, c = "") => { const k = p.cal, l = k ? Math.round(10 * k[0] / k[1]) : typeof p === "number" ? p : p.level, t = k ? calib(k) : tr`Уровень ${l} из 10`; return h("span", {class: `lvl ${k ? "lc" : "l" + l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, k ? "?" : l)); };
 
 // a picture for people who have none: the same person always gets the same one
 const TONES = [["#3a2a20", "#ff8a45"], ["#22303b", "#8fb7d9"], ["#2f2f33", "#d8d4cb"], ["#3b2d1b", "#f0b35a"], ["#23332f", "#86c5ae"], ["#33262b", "#e09a9a"], ["#2a2c3c", "#a9aee0"], ["#2c3324", "#b7c786"]];
@@ -52,7 +53,7 @@ const hash = s => { let x = 2166136261; for (const c of String(s)) x = Math.imul
 function drawn(id) { const r = hash(id), [a, b] = TONES[Math.floor(r() * TONES.length)], turn = Math.floor(r() * 4) * 90, k = Math.floor(r() * 4), x = 10 + r() * 6; return h("svg", {class: "ava", viewBox: "0 0 40 40", "aria-hidden": "true"}, h("rect", {width: 40, height: 40, fill: a}), h("g", {fill: b, transform: `rotate(${turn} 20 20)`}, k === 0 ? [h("path", {d: `M0 40V${22 + x / 3}L40 ${x}V40z`}), h("circle", {cx: 12, cy: 12, r: 5})] : k === 1 ? [h("circle", {cx: x, cy: 20, r: 12}), h("rect", {x: x + 14, y: 6, width: 4, height: 28})] : k === 2 ? [h("path", {d: `M0 0H${x + 8}L0 ${x + 14}z`}), h("path", {d: `M40 40H${32 - x}L40 ${26 - x}z`, opacity: .6})] : [h("rect", {x: 0, y: 26, width: 40, height: 5}), h("circle", {cx: 8 + x, cy: 18, r: 8}), h("rect", {x: 0, y: 34, width: 40, height: 2, opacity: .6})])); }
 // the player has the program NAC running: a small shield beside the name
 // only while playing without the program is allowed: when everybody has to have it, the sign says nothing
-export const trust = p => st.info?.must === false && p.trust && !p.banned && !p.reason ? h("i.trust", {title: "Доверие выше: играет с программой NAC", role: "img", "aria-label": "Доверие выше"}, icon("shield")) : null;
+export const trust = p => st.info?.must === false && p.trust && !p.banned && !p.reason ? h("i.trust", {title: tr("Доверие выше: играет с программой NAC"), role: "img", "aria-label": tr("Доверие выше")}, icon("shield")) : null;
 export const ava = (p, c = "") => p.avatar ? h("img", {class: "ava " + c, src: p.avatar, alt: "", loading: "lazy", referrerpolicy: "no-referrer", width: 64, height: 64, onerror: e => { e.target.onerror = null; e.target.replaceWith(ava({id: p.id}, c)); }}) : (e => { if (c) e.setAttribute("class", "ava " + c); return e; })(drawn(p.id));
 
 // ---------- words ----------
@@ -60,20 +61,20 @@ export const MAPS = {de_mirage: "Mirage", de_dust2: "Dust 2", de_ancient: "Ancie
 export const mapName = m => MAPS[m] || (m || "").replace(/^(de|cs)_/, "").replace(/^./, x => x.toUpperCase());
 export const mapPic = (m, small) => MAPS[m] ? `a/map_${m.slice(3)}${small ? "_s" : ""}.webp` : null;
 export const pic = (m, small = true) => mapPic(m) ? h("img", {class: "pic", src: mapPic(m, small), alt: "", loading: small ? "lazy" : null, width: small ? 480 : 1280, height: small ? 270 : 720}) : h("span.pic");
-export const GUN = {ak47: "AK-47", m4a1: "M4A4", m4a1_silencer: "M4A1-S", awp: "AWP", ssg08: "SSG 08", deagle: "Desert Eagle", usp_silencer: "USP-S", glock: "Glock-18", hkp2000: "P2000", galilar: "Galil AR", famas: "FAMAS", mp9: "MP9", mac10: "MAC-10", p250: "P250", tec9: "Tec-9", fiveseven: "Five-SeveN", aug: "AUG", sg556: "SG 553", ump45: "UMP-45", p90: "P90", mp7: "MP7", mp5sd: "MP5-SD", bizon: "ПП-19 Бизон", nova: "Nova", xm1014: "XM1014", mag7: "MAG-7", sawedoff: "Sawed-Off", negev: "Negev", m249: "M249", scar20: "SCAR-20", g3sg1: "G3SG1", elite: "Dual Berettas", revolver: "R8", cz75a: "CZ75", hegrenade: "Осколочная граната", inferno: "Огонь", molotov: "Огонь", knife: "Нож", taser: "Zeus", world: "Другое"};
-export const many = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c}`;
-export const sign = d => d > 0 ? "+" + d : d < 0 ? "−" + -d : "0", clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, num = (x, d = 2) => x === undefined || x === null ? "–" : x.toFixed(d).replace(".", ","), pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+export const GUN = {ak47: "AK-47", m4a1: "M4A4", m4a1_silencer: "M4A1-S", awp: "AWP", ssg08: "SSG 08", deagle: "Desert Eagle", usp_silencer: "USP-S", glock: "Glock-18", hkp2000: "P2000", galilar: "Galil AR", famas: "FAMAS", mp9: "MP9", mac10: "MAC-10", p250: "P250", tec9: "Tec-9", fiveseven: "Five-SeveN", aug: "AUG", sg556: "SG 553", ump45: "UMP-45", p90: "P90", mp7: "MP7", mp5sd: "MP5-SD", bizon: tr("ПП-19 Бизон"), nova: "Nova", xm1014: "XM1014", mag7: "MAG-7", sawedoff: "Sawed-Off", negev: "Negev", m249: "M249", scar20: "SCAR-20", g3sg1: "G3SG1", elite: "Dual Berettas", revolver: "R8", cz75a: "CZ75", hegrenade: tr("Осколочная граната"), inferno: tr("Огонь"), molotov: tr("Огонь"), knife: tr("Нож"), taser: "Zeus", world: tr("Другое")};
+export const many = (n, a, b, c) => `${n} ${plural(n, a, b, c)}`;
+export const sign = d => d > 0 ? "+" + d : d < 0 ? "−" + -d : "0", clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`, num = (x, d = 2) => x === undefined || x === null ? "–" : x.toFixed(d).replace(".", en ? "." : ","), pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
 const dayOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const day = t => { const d = new Date(t * 1000), n = new Date(), k = Math.round((dayOf(n) - dayOf(d)) / 864e5); return k === 0 ? "Сегодня" : k === 1 ? "Вчера" : d.toLocaleDateString("ru", {day: "numeric", month: "long", ...(d.getFullYear() !== n.getFullYear() && {year: "numeric"})}); };
-export const hour = t => new Date(t * 1000).toLocaleTimeString("ru", {hour: "2-digit", minute: "2-digit"}), when = t => day(t) + ", " + hour(t);
+export const day = t => { const d = new Date(t * 1000), n = new Date(), k = Math.round((dayOf(n) - dayOf(d)) / 864e5); return k === 0 ? tr("Сегодня") : k === 1 ? tr("Вчера") : d.toLocaleDateString(LOCALE, {day: "numeric", month: "long", ...(d.getFullYear() !== n.getFullYear() && {year: "numeric"})}); };
+export const hour = t => new Date(t * 1000).toLocaleTimeString(LOCALE, {hour: "2-digit", minute: "2-digit"}), when = t => day(t) + ", " + hour(t);
 
-export const seasonName = s => ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"][s % 100 - 1] + " " + Math.floor(s / 100);
+export const seasonName = s => ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"].map(x => tr(x))[s % 100 - 1] + " " + Math.floor(s / 100);
 
 // ---------- what appears over the page ----------
-let bye; export function toast(t, bad) { let e = document.getElementById("toast"); if (!e) { e = h("div#toast", {role: "status", popover: "manual"}); document.body.append(e); } kids(e, [icon(bad ? "x" : "check"), h("span", t)]); e.className = bad ? "bad" : ""; try { if (e.matches(":popover-open")) e.hidePopover(); e.showPopover(); } catch { } clearTimeout(bye); bye = setTimeout(() => { try { e.hidePopover(); } catch { } }, 5000); }
+let bye; export function toast(t, bad) { let e = document.getElementById("toast"); if (!e) { e = h("div#toast", {role: "status", popover: "manual"}); document.body.append(e); } kids(e, [icon(bad ? "x" : "check"), h("span", tr(t))]); e.className = bad ? "bad" : ""; try { if (e.matches(":popover-open")) e.hidePopover(); e.showPopover(); } catch { } clearTimeout(bye); bye = setTimeout(() => { try { e.hidePopover(); } catch { } }, 5000); }
 export const copy = async (t, said = "Скопировано") => { try { await navigator.clipboard.writeText(t); toast(said); } catch { toast("Браузер не дал скопировать. Выделите текст и нажмите Ctrl+C", true); } };
-export function dialog(cls, label, make) { const d = h("dialog", {class: cls, "aria-label": label}); d.append(...[make(() => d.close())].flat()); d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d) d.close(); }; document.body.append(d); d.showModal(); return d; }
-// a switch between two or three words, arrows work
-export const choice = (label, list, now, pick, c = "") => h("div", {class: "choice " + c, role: "radiogroup", "aria-label": label, onkeydown: e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!k) return; e.preventDefault(); const b = [...e.currentTarget.children], i = (b.indexOf(document.activeElement) + k + b.length) % b.length; b[i].focus(); b[i].click(); }}, list.map(([v, t]) => h("button", {type: "button", role: "radio", "aria-checked": String(v === now), tabindex: v === now ? 0 : -1, onclick: () => pick(v)}, t)));
+export function dialog(cls, label, make) { const d = h("dialog", {class: cls, "aria-label": tr(label)}); d.append(...[make(() => d.close())].flat()); d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d) d.close(); }; document.body.append(d); d.showModal(); return d; }
+// a switch between two or three words, arrows work. Like toast, empty and table it looks up plain words itself
+export const choice = (label, list, now, pick, c = "") => h("div", {class: "choice " + c, role: "radiogroup", "aria-label": tr(label), onkeydown: e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!k) return; e.preventDefault(); const b = [...e.currentTarget.children], i = (b.indexOf(document.activeElement) + k + b.length) % b.length; b[i].focus(); b[i].click(); }}, list.map(([v, t]) => h("button", {type: "button", role: "radio", "aria-checked": String(v === now), tabindex: v === now ? 0 : -1, onclick: () => pick(v)}, typeof t === "string" ? tr(t) : t)));
 export const ring = (part, inner, c = "") => h("div", {class: "ring " + c}, h("svg", {viewBox: "0 0 120 120", "aria-hidden": "true"}, h("circle", {cx: 60, cy: 60, r: 54}), h("circle", {class: "go", cx: 60, cy: 60, r: 54, pathLength: 100, style: {"stroke-dashoffset": 100 - 100 * Math.max(0, Math.min(1, part))}})), inner);
-export const empty = (title, text, ...b) => h("section.empty", mark(), h("h2", title), text && h("p", text), b.length ? h("div.acts", b) : null);
+export const empty = (title, text, ...b) => h("section.empty", mark(), h("h2", tr(title)), text && h("p", tr(text)), b.length ? h("div.acts", b) : null);
