@@ -1,6 +1,6 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?96749801";
-import {tr, en, LOCALE, plural} from "./lang.js?96749801";
+import {st} from "./api.js?464d1c00";
+import {tr, en, LOCALE, plural} from "./lang.js?464d1c00";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath", "text"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
@@ -40,13 +40,12 @@ export const icon = (n, c = "") => h("svg", {class: "ic " + c, viewBox: "0 0 24 
 export const steamIcon = () => h("svg", {class: "ic full", viewBox: "0 0 24 24", "aria-hidden": "true"}, h("path", {d: "M12 2a10 10 0 0 0-9.960 9.060l5.340 2.210a2.830 2.830 0 0 1 1.730-.5l2.380-3.450v-.05a3.770 3.770 0 1 1 3.860 3.770l-3.400 2.420a2.840 2.840 0 0 1-5.620.57l-3.820-1.580A10 10 0 1 0 12 2M8.300 17.180l-1.220-.51a2.130 2.130 0 1 0 1.230-2.900l1.260.52a1.570 1.570 0 0 1-1.270 2.890m9.470-7.900a2.510 2.510 0 1 0-5.030 0 2.510 2.510 0 0 0 5.030 0m-4.400 0a1.890 1.890 0 1 1 3.780 0 1.890 1.890 0 0 1-3.780 0"}));
 export const mark = () => h("svg", {class: "mark", viewBox: "0 0 32 32", "aria-hidden": "true"}, h("path", {class: "disc", d: "M17 5a11 11 0 0 0 0 22z"}), h("path", {class: "wall", d: "M20 3h4v26h-4z"}));
 
-// the level: ten parts of a ring; during the calibration they show how much of it is played
+// the level: ten parts of a ring
 const arc = (i, r = 17) => { const a = (-90 + 36 * i + 5) * Math.PI / 180, b = (-90 + 36 * (i + 1) - 5) * Math.PI / 180, f = x => (20 + x).toFixed(2); return `M${f(r * Math.cos(a))} ${f(r * Math.sin(a))}A${r} ${r} 0 0 1 ${f(r * Math.cos(b))} ${f(r * Math.sin(b))}`; };
 export const LEVELS = [0, 700, 850, 950, 1050, 1150, 1275, 1425, 1600, 1800];
 export const levelOf = r => LEVELS.filter(x => r >= x).length;
-export const calib = ([n, of]) => tr`Калибровка, ${n} из ${of}`;
-export const VOID = tr("не в счёт");      // a match against a cheater in the calibration
-export const level = (p, c = "") => { const k = p.cal, l = k ? Math.round(10 * k[0] / k[1]) : typeof p === "number" ? p : p.level, t = k ? calib(k) : tr`Уровень ${l} из 10`; return h("span", {class: `lvl ${k ? "lc" : "l" + l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, k ? "?" : l)); };
+export const VOID = tr("не в счёт");      // a match from the time of the calibration, or a stopped one
+export const level = (p, c = "") => { const l = typeof p === "number" ? p : p.level, t = tr`Уровень ${l} из 10`; return h("span", {class: `lvl l${l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, l)); };
 
 // a picture for people who have none: the same person always gets the same one
 const TONES = [["#3a2a20", "#ff8a45"], ["#22303b", "#8fb7d9"], ["#2f2f33", "#d8d4cb"], ["#3b2d1b", "#f0b35a"], ["#23332f", "#86c5ae"], ["#33262b", "#e09a9a"], ["#2a2c3c", "#a9aee0"], ["#2c3324", "#b7c786"]];

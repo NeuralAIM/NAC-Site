@@ -1,11 +1,11 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?96749801";
-import {st, api, act, onState, passed, login, info, store} from "./api.js?96749801";
-import {modeName, modeOf, need, forget} from "./data.js?96749801";
-import {settings} from "./nick.js?96749801";
-import "./card.js?96749801";
-import {tr, heard} from "./lang.js?96749801";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?96749801"), match: () => import("./match.js?96749801"), player: () => import("./player.js?96749801"), lists: () => import("./lists.js?96749801"), text: () => import("./text.js?96749801"), nick: () => import("./nick.js?96749801")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?464d1c00";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?464d1c00";
+import {modeName, modeOf, need, forget} from "./data.js?464d1c00";
+import {settings} from "./nick.js?464d1c00";
+import "./card.js?464d1c00";
+import {tr, heard} from "./lang.js?464d1c00";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?464d1c00"), match: () => import("./match.js?464d1c00"), player: () => import("./player.js?464d1c00"), lists: () => import("./lists.js?464d1c00"), text: () => import("./text.js?464d1c00"), nick: () => import("./nick.js?464d1c00")};
 const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -48,7 +48,7 @@ export function draw() {
 // himself at the foot of the rail: the rating of the mode he plays now, what the last match has changed and how far the next level is
 function self(S, here) {
   const m = store.get("nac_mode"), M = S.me.modes?.[m] || S.me, id = S.last?.id || "", key = "player/" + encodeURIComponent(S.me.id) + (S.me.modes?.[m] ? "?mode=" + m : ""); if (id !== self.last) { self.last = id; forget("player/" + encodeURIComponent(S.me.id)); } const g = need(key, draw, 900).d?.games.find(x => x.phase === "done"), a = LEVELS[M.level - 1], b = LEVELS[M.level];
-  return h("a.self", {"data-k": "self", "data-me": "", href: "#/me", "aria-current": here ? "page" : null, "aria-label": tr("Профиль") + ", " + S.me.name}, h("span.ph", ava(S.me), level(M)), M.cal ? h("span.rt.c", M.cal.join(tr(" из "))) : h("span.rt", M.rating), !M.cal && typeof g?.delta === "number" ? h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : ""), title: tr("Последний матч")}, sign(g.delta)) : null, h("i.up1", {style: {"--v": M.cal ? M.cal[0] / M.cal[1] : b ? (M.rating - a) / (b - a) : 1}, title: !M.cal && b ? tr`до уровня ${M.level + 1} ещё ${b - M.rating}` : null}));
+  return h("a.self", {"data-k": "self", "data-me": "", href: "#/me", "aria-current": here ? "page" : null, "aria-label": tr("Профиль") + ", " + S.me.name}, h("span.ph", ava(S.me), level(M)), h("span.rt", M.rating), typeof g?.delta === "number" ? h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : ""), title: tr("Последний матч")}, sign(g.delta)) : null, h("i.up1", {style: {"--v": b ? (M.rating - a) / (b - a) : 1}, title: b ? tr`до уровня ${M.level + 1} ещё ${b - M.rating}` : null}));
 }
 
 // his match has a page of its own: he gets there once by himself, afterwards "play" is open to him as always

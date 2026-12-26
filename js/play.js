@@ -1,13 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, calib, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?96749801";
-import {st, api, act, login, passed, store} from "./api.js?96749801";
-import {friends, since, left} from "./app.js?96749801";
-import {modes, modesOn, modeOf, modeName} from "./data.js?96749801";
-import {line, teamHead, report} from "./match.js?96749801";
-import {lately} from "./table.js?96749801";
-import {talk} from "./chat.js?96749801";
-import {find} from "./find.js?96749801";
-import {tr, heard, plural, low, high} from "./lang.js?96749801";
+import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?464d1c00";
+import {st, api, act, login, passed, store} from "./api.js?464d1c00";
+import {friends, since, left} from "./app.js?464d1c00";
+import {modes, modesOn, modeOf, modeName} from "./data.js?464d1c00";
+import {line, teamHead, report} from "./match.js?464d1c00";
+import {lately} from "./table.js?464d1c00";
+import {talk} from "./chat.js?464d1c00";
+import {find} from "./find.js?464d1c00";
+import {tr, heard, plural, low, high} from "./lang.js?464d1c00";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // the old program has gone and the new one is not back yet: some seconds in which he has nothing to do
@@ -26,7 +26,7 @@ export function view(path, again) {
   const S = st.S; if (!S) return ["Играть", st.off ? empty("Площадка не отвечает") : h("div.wait")]; const r = S.room; const busy = r && r.phase !== "accept"; if (busy && path[0] === "room") return room(S, r, again); if (S.me.ban) return banned(S.me.ban, S.me.id);
   const P = S.party, on = modesOn(), t = since(), chief = P.who[0].id === S.me.id; let M = modeOf(t !== null || !chief ? P.mode : on.some(m => m.id === mode) ? mode : on[0]?.id); const over = P.who.length > M.size, why = over ? M.size === 1 ? tr`Группа не соответствует требованиям: в режиме ${M.name || modeName(M.id)} играют поодиночке` : tr`Группа не соответствует требованиям: в режиме ${M.name || modeName(M.id)} в ней может быть не больше ${M.size} человек` : heard(S.why);
   const fresh = renewing(again), now = P.code + M.id; if (chief && !busy && t === null && P.mode !== M.id && now !== told) { told = now; api("party/mode", {v: M.id}).catch(() => { }); }      // the others in the party see the same mode
-  const pick = v => { mode = v; store.set("nac_mode", v); again(); }, seat = i => { const p = P.who[i]; if (!p) return h("button.seat.free", {type: "button", "data-k": "free" + i, onclick: () => friends(true)}, icon("plus"), h("span", tr("Позвать"))); const ok = P.ok[i], q = p.id === S.me.id && S.me.modes?.[M.id] || p; return h("div", {class: "seat" + (ok ? "" : " no"), "data-k": p.id}, ava(p), h("div", h("b", p.name, trust(p)), h("small", q.cal ? calib(q.cal) : q.rating)), level(q), chief && i && t === null ? h("button.btn.quiet.sq.min", {type: "button", "aria-label": tr`Убрать из группы: ${p.name}`, onclick: () => act("party/kick", {v: p.id})}, icon("x")) : null); };
+  const pick = v => { mode = v; store.set("nac_mode", v); again(); }, seat = i => { const p = P.who[i]; if (!p) return h("button.seat.free", {type: "button", "data-k": "free" + i, onclick: () => friends(true)}, icon("plus"), h("span", tr("Позвать"))); const ok = P.ok[i], q = p.id === S.me.id && S.me.modes?.[M.id] || p; return h("div", {class: "seat" + (ok ? "" : " no"), "data-k": p.id}, ava(p), h("div", h("b", p.name, trust(p)), h("small", q.rating)), level(q), chief && i && t === null ? h("button.btn.quiet.sq.min", {type: "button", "aria-label": tr`Убрать из группы: ${p.name}`, onclick: () => act("party/kick", {v: p.id})}, icon("x")) : null); };
   return ["Играть",
     h("div.stagep", {"data-k": "stage", class: t !== null ? "seeking" : ""}, maps(M.maps, {c: "pool"}),
       h("div.lead", h("div", on.length > 1 && t === null && chief ? choice("Режим", on.map(m => [m.id, m.name || modeName(m.id)]), M.id, pick, "modes") : null, h("h1", t !== null ? tr("Ищем матч") : M.name || modeName(M.id)), rule(M), crowd())),
@@ -51,7 +51,7 @@ function notes(S, P, why, chief) {
 }
 const last = S => S.last ? h("a.last", {"data-k": "last", href: S.last.phase === "done" || S.last.phase === "void" ? "#/match/" + S.last.id : null}, icon(S.last.phase === "done" ? "flag" : "undo"), h("span", h("b", tr(S.last.phase === "done" ? "Матч окончен" : "Матч отменён")), S.last.phase !== "done" && S.last.note && !/перезапуск/.test(S.last.note) ? h("small", heard(S.last.note)) : null), S.last.phase === "done" || S.last.phase === "void" ? icon("right") : null) : null;
 const running = () => { const l = (st.info?.live || []).slice(0, 4); return l.length ? h("section.nowon", {"data-k": "live"}, h("h2", tr("Идут сейчас")), l.map(m => h("a", {href: "#/match/" + m.id}, pic(m.map), h("span", h("b", mapName(m.map)), modes().length > 1 && m.mode ? h("small", modeName(m.mode)) : null), h("b.sc", m.score.join(":"))))) : null; };
-const me = (S, M) => { const m = S.me.modes?.[M.id] || S.me; return h("section.meline", {"data-k": "me"}, h("a", {href: "#/me"}, level(m, "big"), h("span", h("b.big", m.cal ? tr("Калибровка") : m.rating), h("small", m.cal ? tr`${m.cal[0]} из ${m.cal[1]} матчей` : many(m.games, "матч", "матча", "матчей") + tr`, побед ${Math.round(100 * m.wins / Math.max(1, m.games))}%`)), S.five?.length ? h("span.five", {role: "img", "aria-label": tr("Последние матчи")}, [...S.five].reverse().map(w => h("i", {class: w ? "w" : "l"}))) : null)); };
+const me = (S, M) => { const m = S.me.modes?.[M.id] || S.me; return h("section.meline", {"data-k": "me"}, h("a", {href: "#/me"}, level(m, "big"), h("span", h("b.big", m.rating), h("small", many(m.games, "матч", "матча", "матчей") + (m.games ? tr`, побед ${Math.round(100 * m.wins / m.games)}%` : ""))), S.five?.length ? h("span.five", {role: "img", "aria-label": tr("Последние матчи")}, [...S.five].reverse().map(w => h("i", {class: w ? "w" : "l"}))) : null)); };
 
 // ---------- the account is banned: for what, what is closed, how to object ----------
 function banned(b, me) {
@@ -75,7 +75,7 @@ function room(S, r, again) {
     h("div.beside", {"data-k": "beside"}, maps([...r.maps, ...r.gone.map(g => g[0])].sort(order(M)), {c: "veto" + (turn ? " your" : ""), pick: turn, gone: r.gone, odds: odds(r, mine, M.size === 1), by: i => tr(i === mine ? (M.size === 1 ? "убрали вы" : "убрали мы") : "убрал соперник")}), talk(r, mine, again)), tables())];
   // the match: the two sides left and right of the score, below them the rounds and who is stronger
   const a = r.score[mine], b = r.score[1 - mine], solo = M.size === 1, k = p => r.live?.players?.[p.id];
-  const rival = i => { const p = r.teams[i][0], [K, D] = k(p) || []; return solo ? h("a.rival", {href: "#/player/" + p.id, target: "_blank", class: i === mine ? "we" : "they"}, ava(p, "big"), h("span", h("b", p.name, trust(p)), h("small", level(p), p.cal ? h("span", h("span.word", tr("Калибровка, ")), p.cal.join(tr(" из "))) : p.rating), live && K !== undefined ? h("em", many(K, "убийство", "убийства", "убийств")) : null)) : h("div.rival", {class: i === mine ? "we" : "they"}, h("span.pile", r.teams[i].map(p => ava(p))), h("b", name(i))); };
+  const rival = i => { const p = r.teams[i][0], [K, D] = k(p) || []; return solo ? h("a.rival", {href: "#/player/" + p.id, target: "_blank", class: i === mine ? "we" : "they"}, ava(p, "big"), h("span", h("b", p.name, trust(p)), h("small", level(p), p.rating), live && K !== undefined ? h("em", many(K, "убийство", "убийства", "убийств")) : null)) : h("div.rival", {class: i === mine ? "we" : "they"}, h("span.pile", r.teams[i].map(p => ava(p))), h("b", name(i))); };
   return ["Ваш матч", h("div.room", {"data-k": "room" + r.id, class: "s" + M.size + " " + r.phase}, h("div.scene-pic", {"data-k": "pic"}, pic(r.map, false)),
     h("div.board", {"data-k": "board"}, rival(mine), h("div.top", h("small", `${modeName(r.mode)}, ${mapName(r.map)}`), live ? h("p.score", h("b", a), h("i", ":"), h("b", b)) : [h("h1", {"data-k": "prep"}, tr("Готовим сервер")), h("div.wait", {"data-k": "wait", role: "status", "aria-label": tr("Загрузка")})], h("p", !live ? null : heard(r.live?.why) || (r.live?.round ? tr`Раунд ${r.live.round}` : s > 0 ? tr`Зайти нужно за ${clock(s)}` : ""))), rival(1 - mine)), stop,
     live ? h("div.enter-game", {"data-k": "enter"}, x ? h("a.btn.go.big", {href: `steam://connect/${x[2]}${x[1] ? "/" + x[1] : ""}`, onclick: own ? enter : null}, icon("server"), tr("Зайти на сервер")) : null, r.connect ? h("button.btn.big", {type: "button", onclick: () => copy(r.connect, "Скопировано. Вставьте в консоль игры")}, icon("copy"), tr("Команда для консоли")) : null, r.blame?.length ? h("button.btn.quiet", {type: "button", onclick: () => report(r.id, r.teams.flat().filter(p => r.blame.includes(p.id)))}, icon("flag"), tr("Пожаловаться")) : null, soon ? h("small.soon", {"data-k": "soon"}, tr`Игра откроется сама через ${clock(soon)}`) : null) : null,

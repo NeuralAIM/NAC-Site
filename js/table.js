@@ -1,6 +1,6 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, VOID, levelOf, trust, num, sign, GUN} from "./ui.js?96749801";
-import {tr} from "./lang.js?96749801";
+import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?464d1c00";
+import {tr} from "./lang.js?464d1c00";
 const sorts = new Map();      // table -> [column, direction]
 
 // cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
@@ -11,14 +11,13 @@ export function table(cols, rows, o) {
     h("tbody", rows.map(r => h("tr", {"data-k": o.id?.(r) ?? r.id, class: o.cls?.(r)}, h("th.who", {scope: "row"}, o.who(r)), cols.map((c, i) => h("td", {class: [c.c, i === by ? "by" : ""].filter(Boolean).join(" ")}, c.v ? c.v(r) : c.f(r) ?? "–")))))));
 }
 export const five = l => l?.length ? h("span.five", {role: "img", "aria-label": tr`Последние матчи, новый справа: ${[...l].reverse().map(w => tr(w ? "победа" : "поражение")).join(", ")}`}, [...l].reverse().map(w => h("i", {class: w ? "w" : "l"}, tr(w ? "П" : "Л")))) : "–";
-export const who = (p, me, more) => h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", {class: p.id === me ? "me" : ""}, p.name, more, trust(p)), p.banned ? h("small.bad", tr("заблокирован")) : p.left ? h("small", tr("вышел до конца")) : p.away ? h("small.back", tr("переподключается")) : null, h("small.rk", {class: p.cal ? "c" : ""}, p.cal ? p.after ? tr`рейтинг ${p.after}` : p.void ? VOID : tr`калибровка ${p.cal.join("/")}` : p.rating, change(p, " "))));
+export const who = (p, me, more) => h("a", {href: "#/player/" + p.id}, ava(p), h("span", h("b", {class: p.id === me ? "me" : ""}, p.name, more, trust(p)), p.banned ? h("small.bad", tr("заблокирован")) : p.left ? h("small", tr("вышел до конца")) : p.away ? h("small.back", tr("переподключается")) : null, h("small.rk", p.void ? VOID : p.rating, change(p, " "))));
 export const change = (p, gap = "") => typeof p.delta === "number" ? h("span", {class: "delta " + (p.delta > 0 ? "up" : p.delta < 0 ? "down" : ""), title: tr("Изменение рейтинга за матч")}, gap + sign(p.delta)) : null;
-// p.after beside p.cal: this match was the last of his calibration
-export const rank = {s: "Ранг", t: "Уровень и рейтинг игрока", c: "rank", f: p => p.cal ? p.after : p.rating, v: p => h("span", p.cal ? p.after ? [level(levelOf(p.after)), h("b", {title: tr("Рейтинг после калибровки")}, p.after), h("small.dim", tr("новый"))] : [level(p), h("small.dim", p.void ? VOID : tr`калибровка ${p.cal.join("/")}`)] : [level(p), h("b", p.rating), change(p)], p.back ? h("small.delta." + (p.back > 0 ? "up" : "down"), {title: tr("Поправка за матч с читером")}, sign(p.back)) : null)};
+export const rank = {s: "Ранг", t: "Уровень и рейтинг игрока", c: "rank", f: p => p.rating, v: p => h("span", p.void ? h("small.dim", VOID) : [level(p), h("b", p.rating), change(p)], p.back ? h("small.delta." + (p.back > 0 ? "up" : "down"), {title: tr("Поправка за матч с читером")}, sign(p.back)) : null)};
 
 // what the network thinks of the player in this match. check: "wait" the recording is still being read, "done", "none" there will be nothing
 export const cheat = (check, came) => ({s: "Чит|оценка", t: "Оценка нейросети: насколько похоже на игру с читом. Она может ошибаться", c: "cheat", f: p => p.pct, v: p => { return typeof p.pct === "number" ? h("span", {class: (p.marked ? "on" : "") + (came ? " came" : "")}, h("b", p.pct + "%"), p.marked ? h("small", tr("С читом")) : null) : check === "wait" ? h("span.thinks", {role: "img", "aria-label": tr("Анализируем")}) : check === "done" ? h("small.dim", {title: tr("Оценки за этот матч нет")}, tr("мало данных")) : "–"; }});
-export const mark = x => x?.rounds ? h("span", {class: "mark1 " + (x.form < .85 ? "low" : x.form >= 1.15 ? "high" : ""), style: {"--v": Math.max(.04, Math.min(1, x.form / 2))}}, num(x.form)) : "–";
+export const mark = x => x?.rounds ? h("span", {class: "mark1 f" + [.8, .95, 1.1, 1.3].filter(y => x.form >= y).length}, num(x.form)) : "–";
 const all = a => a.reduce((x, y) => x + y, 0), part = (a, b) => b ? Math.round(100 * a / b) : null, pc = x => x === null || x === undefined ? "–" : x + "%", two = x => x === null || x === undefined ? "–" : num(x), ratio = (a, b) => a / Math.max(1, b);
 export const swing = x => x === null || x === undefined ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 1) + "%";      // how much he moves the chance of his team in a round
 const score = {s: "Рейтинг|матча", t: "Оценка игры в этом матче, 1,00 это средняя", c: "mk", f: p => p.x.rounds ? p.x.form : null, v: p => mark(p.x)};

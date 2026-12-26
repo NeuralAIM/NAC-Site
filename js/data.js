@@ -1,6 +1,6 @@
 // What the pages share: answers of the service that are kept for a while, and the modes.
-import {api, st} from "./api.js?96749801";
-import {en, heard} from "./lang.js?96749801";
+import {api, st} from "./api.js?464d1c00";
+import {en, heard} from "./lang.js?464d1c00";
 const kept = new Map();
 // need("top?page=2", again) -> {d: answer or null, e: error or null}; `again` is called when something new has come. What was seen before is shown at once and renewed after `old` seconds
 export function need(path, again, old = 20) {

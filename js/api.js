@@ -1,6 +1,6 @@
 // The service behind the site (hub/app.py): login, the state that every page shares, requests.
-import {toast} from "./ui.js?96749801";
-import {tr, heard} from "./lang.js?96749801";
+import {toast} from "./ui.js?464d1c00";
+import {tr, heard} from "./lang.js?464d1c00";
 const API = window.NAC_API, store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } }}, hold = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { } }};
 export {store, hold};
 export const st = {S: null, info: null, token: store.get("nac"), off: false, at: 0};      // at: when S came, so that clocks run between two answers

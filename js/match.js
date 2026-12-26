@@ -1,10 +1,10 @@
 // One match. Two teams face each other everywhere: his own (or the first) is always on the left and has colour a, the other one is on the right and has colour b. The recording is only for those who were in it.
-import {h, icon, ava, level, levelOf, calib, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?96749801";
-import {st, api, login} from "./api.js?96749801";
-import {need, forget, modeName, modes, modeOf} from "./data.js?96749801";
-import {players, lately, tabsOf, mark, change} from "./table.js?96749801";
-import {duels, rounds, duo, sum} from "./fights.js?96749801";
-import {tr, heard} from "./lang.js?96749801";
+import {h, icon, ava, level, levelOf, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?464d1c00";
+import {st, api, login} from "./api.js?464d1c00";
+import {need, forget, modeName, modes, modeOf} from "./data.js?464d1c00";
+import {players, lately, tabsOf, mark, change} from "./table.js?464d1c00";
+import {duels, rounds, duo, sum} from "./fights.js?464d1c00";
+import {tr, heard} from "./lang.js?464d1c00";
 let tab = "over", sub = "all", by = "team", side = 0, at = "", soon = 0, waited = "";      // waited: the match whose percentages were not there yet when he looked at it
 const HOW = {1: ["bomb", "бомба взорвалась"], 7: ["kit", "бомбу обезвредили"], 8: ["skull", "все соперники убиты"], 9: ["skull", "все соперники убиты"], 12: ["time", "вышло время"]};
 export const how = r => HOW[r[2]] || HOW[8];
@@ -17,15 +17,15 @@ export function view(path, again) {
     live || m.check === "done" ? null : h("p.opinion", {"data-k": "opinion", role: "status"}, m.check === "wait" ? h("span.thinking", tr("Анализируем матч"), h("i")) : tr("Не удалось проанализировать")))];
 }
 const won = (m, i) => m.won === i + 1 ? "w" : m.won ? "l" : "", head = (m, i) => m.teams[i].find(p => p.id === m.cap?.[i]) || m.teams[i][0], tint = (m, T, p) => m.teams[T[0]].some(q => q.id === p.id) ? "a" : "b";
-const mean = l => l.some(p => p.cal) ? null : Math.round(l.reduce((a, p) => a + p.rating, 0) / l.length);
+const mean = l => l.some(p => typeof p.rating !== "number") ? null : Math.round(l.reduce((a, p) => a + p.rating, 0) / l.length);
 
 // the two teams left and right of the score
 function cover({m, T, name, size, me, again, mine, live}, id) {
   const own = m.teams.flat().find(p => p.id === me), all = m.teams.flat();
-  const camp = (i, c) => { const l = m.teams[i], r = size === 1 ? null : mean(l), p = l[0]; return h("div.camp", {class: c + " " + won(m, i)}, size === 1 ? h("a", {href: "#/player/" + p.id}, ava(p, "big")) : h("span.pile", l.map(p => h("a", {href: "#/player/" + p.id, "aria-label": p.name}, ava(p)))), h("div", h("b.tn", size === 1 ? h("a", {href: "#/player/" + p.id}, p.name) : name(i)), h("p", size === 1 ? [level(p, "min"), p.cal ? tr("Калибровка") : h("b", p.rating)] : r ? [level(levelOf(r), "min"), h("b", r), h("span.word", tr("в среднем"))] : null, typeof m.chance === "number" ? h("span.word", tr`шанс был ${i ? 100 - m.chance : m.chance}%`) : null))); };
+  const camp = (i, c) => { const l = m.teams[i], r = size === 1 ? null : mean(l), p = l[0]; return h("div.camp", {class: c + " " + won(m, i)}, size === 1 ? h("a", {href: "#/player/" + p.id}, ava(p, "big")) : h("span.pile", l.map(p => h("a", {href: "#/player/" + p.id, "aria-label": p.name}, ava(p)))), h("div", h("b.tn", size === 1 ? h("a", {href: "#/player/" + p.id}, p.name) : name(i)), h("p", size === 1 ? typeof p.rating === "number" ? [level(p, "min"), h("b", p.rating)] : null : r ? [level(levelOf(r), "min"), h("b", r), h("span.word", tr("в среднем"))] : null, typeof m.chance === "number" ? h("span.word", tr`шанс был ${i ? 100 - m.chance : m.chance}%`) : null))); };
   return h("header.cover", {"data-k": "cover"}, pic(m.map, false),
     h("div.line", camp(T[0], "a"), h("div.mid", h("p.sco2", h("b", {class: won(m, T[0])}, m.score[T[0]]), h("i", ":"), h("b", {class: won(m, T[1])}, m.score[T[1]])), h("p", live ? h("span.livet", h("i.live"), tr("Идёт сейчас")) : null, [mapName(m.map), modes().length > 1 && m.mode ? modeName(m.mode) : null].filter(Boolean).join(", ")), h("p.dim", [when(m.t), m.ended && m.begun ? many(Math.max(1, Math.round((m.ended - m.begun) / 60)), "минута", "минуты", "минут") : null].filter(Boolean).join(", "))), camp(T[1], "b")),
-    mine >= 0 && !live && m.won ? h("p.mine", h("b", {class: m.won - 1 === mine ? "w" : "l"}, tr(m.won - 1 === mine ? "Победа" : "Поражение")), own?.cal ? own.after ? null : h("span", own.void ? VOID : calib(own.cal)) : typeof own?.delta === "number" ? h("span", {class: "delta " + (own.delta > 0 ? "up" : own.delta < 0 ? "down" : "")}, tr`${sign(own.delta)} к рейтингу`) : null) : null, own?.cal && own.after ? h("p.got", {role: "status"}, level(levelOf(own.after), "big"), h("span", h("small", tr("Калибровка закончена. Ваш рейтинг")), h("b", own.after))) : null, m.cheater ? h("p.bad", tr("В матче играл читер, очки проигравшим вернулись")) : m.phase === "void" ? h("p.bad", tr("Матч отменён. ") + heard(m.note)) : m.note ? h("p", heard(m.note)) : null,
+    mine >= 0 && !live && m.won ? h("p.mine", h("b", {class: m.won - 1 === mine ? "w" : "l"}, tr(m.won - 1 === mine ? "Победа" : "Поражение")), own?.void ? h("span", VOID) : typeof own?.delta === "number" ? h("span", {class: "delta " + (own.delta > 0 ? "up" : own.delta < 0 ? "down" : "")}, tr`${sign(own.delta)} к рейтингу`) : null) : null, m.cheater ? h("p.bad", tr("В матче играл читер, очки проигравшим вернулись")) : m.phase === "void" ? h("p.bad", tr("Матч отменён. ") + heard(m.note)) : m.note ? h("p", heard(m.note)) : null,
     h("div.acts", mine >= 0 && !live && st.S?.last?.id === id && !st.S.room ? h("a.btn.go", {href: "#/play"}, icon("play"), tr("Играть ещё")) : null, m.demo ? h("button.btn", {type: "button", onclick: () => demo(id)}, icon("down"), tr("Скачать запись")) : null, m.blame?.length ? h("button.btn", {type: "button", onclick: () => report(id, all.filter(p => m.blame.includes(p.id)), () => { forget("match/" + id); again(); })}, icon("flag"), tr("Пожаловаться")) : null));
 }
 
@@ -47,7 +47,7 @@ function over({m, T, name, size, me}, go) {
     col(T[1], "b"), R.length ? h("section.how", {"data-k": "how"}, h("h2", tr("Раунды")), line(m, T, name, m.log ? go : null)) : null);
 }
 function face(p, me, best, check, size) {
-  const n = p.n; return h("a.pc", {href: "#/player/" + p.id, "data-k": p.id, class: p.id === me ? "me" : ""}, ava(p), h("span.nm", h("b", h("span", p.name), p.id === best ? h("i.star", {title: tr("Лучший в матче"), role: "img", "aria-label": tr("Лучший в матче")}, "★") : null), h("small", level(p, "min"), p.cal ? p.after ? h("b", p.after) : p.void ? VOID : tr("калибровка") : h("b", p.rating), change(p))),
+  const n = p.n; return h("a.pc", {href: "#/player/" + p.id, "data-k": p.id, class: p.id === me ? "me" : ""}, ava(p), h("span.nm", h("b", h("span", p.name), p.id === best ? h("i.star", {title: tr("Лучший в матче"), role: "img", "aria-label": tr("Лучший в матче")}, "★") : null), h("small", p.void ? VOID : [level(p, "min"), h("b", p.rating)], change(p))),
     h("span.kda", h("b", size > 1 ? `${n.k} / ${n.d} / ${n.a}` : `${n.k} / ${n.d}`), h("small", tr(size > 1 ? "У / С / А" : "У / С"))), h("span.fm", mark(n), p.marked ? h("small.cz", {title: tr("Оценка нейросети: насколько похоже на игру с читом. Она может ошибаться")}, tr("С читом") + " " + p.pct + "%") : h("small", {title: tr("Оценка нейросети: насколько похоже на игру с читом. Она может ошибаться")}, typeof p.pct === "number" ? tr`чит ${p.pct}%` : check === "wait" ? h("span.thinks", {role: "img", "aria-label": tr("Анализируем")}) : "")));
 }
 
