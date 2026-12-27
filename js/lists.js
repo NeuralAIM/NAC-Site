@@ -1,9 +1,9 @@
 // The rating of everybody and the list of all matches.
-import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?047e3b25";
-import {table, who, rank} from "./table.js?047e3b25";
-import {st} from "./api.js?047e3b25";
-import {tr} from "./lang.js?047e3b25";
-import {need, modesOn, modeName} from "./data.js?047e3b25";
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?9afd4f7b";
+import {table, who, rank} from "./table.js?9afd4f7b";
+import {st} from "./api.js?9afd4f7b";
+import {tr} from "./lang.js?9afd4f7b";
+import {need, modesOn, modeName} from "./data.js?9afd4f7b";
 let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {};      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
 const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": tr("Назад"), disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", tr`${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": tr("Дальше"), disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
 export function view([name], again) {

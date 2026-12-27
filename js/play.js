@@ -1,13 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?047e3b25";
-import {st, api, act, login, passed, store} from "./api.js?047e3b25";
-import {friends, since, left} from "./app.js?047e3b25";
-import {modes, modesOn, modeOf, modeName} from "./data.js?047e3b25";
-import {line, teamHead, report} from "./match.js?047e3b25";
-import {lately} from "./table.js?047e3b25";
-import {talk} from "./chat.js?047e3b25";
-import {find} from "./find.js?047e3b25";
-import {tr, heard, plural, low, high} from "./lang.js?047e3b25";
+import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?9afd4f7b";
+import {st, api, act, login, passed, store} from "./api.js?9afd4f7b";
+import {friends, since, left} from "./app.js?9afd4f7b";
+import {modes, modesOn, modeOf, modeName} from "./data.js?9afd4f7b";
+import {line, teamHead, report} from "./match.js?9afd4f7b";
+import {lately} from "./table.js?9afd4f7b";
+import {talk} from "./chat.js?9afd4f7b";
+import {find} from "./find.js?9afd4f7b";
+import {tr, heard, plural, low, high} from "./lang.js?9afd4f7b";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // the old program has gone and the new one is not back yet: some seconds in which he has nothing to do
@@ -16,7 +16,7 @@ const renewing = again => { const c = st.S?.client, n = Date.now(); if (!c?.link
 // how many people of the whole platform look for a match and play now; an older service tells only the matches
 const crowd = () => { const I = st.info || {}, S = st.S || {}, q = S.queue ?? I.queue, p = S.playing ?? I.playing ?? (I.live || []).reduce((n, m) => n + 2 * modeOf(m.mode).size, 0); return q === undefined ? null : h("p.crowd", {"data-k": "crowd"}, h("span", h("b", q), " " + tr("в поиске")), h("span", h("b", p), " " + plural(p, "играет", "играют", "играют"))); };
 // why the server has sent him away, and what to do. Only he gets this from the hub
-const OUT = {mouse: ["Похоже, NAC Client запущен не на том компьютере, с которого вы играете.", ""], slow: ["Мышь работает меньше чем на 1000 Гц.", "Поставьте 1000 Гц в программе мыши."], gaps: ["Данные NAC Client приходили с перебоями.", "Проверьте интернет."]};
+const OUT = {mouse: ["Похоже, NAC Client запущен не на том компьютере, с которого вы играете.", ""], game: ["NAC Client не видит игру.", "Перезапустите NAC и игру."], admin: ["NAC Client не видит игру.", "Запустите Steam без прав администратора."], slow: ["Мышь работает меньше чем на 1000 Гц.", "Поставьте 1000 Гц в программе мыши."], gaps: ["Данные NAC Client приходили с перебоями.", "Проверьте интернет."]};
 
 // the maps as tall pictures side by side; during the choice they are the buttons
 function maps(list, o = {}) { return h("div", {class: "maps " + (o.c || ""), "data-k": "maps", role: o.pick ? "group" : null, "aria-label": o.pick ? tr("Выбор карты") : null}, list.map((m, i) => { const gone = o.gone?.find(g => g[0] === m), t = [pic(m, false), h("span", mapName(m)), gone ? h("small", o.by?.(gone[1])) : o.odds?.(m)], c = {class: "map" + (gone ? " gone" : "") + (o.chosen === m ? " chosen" : ""), "data-k": m, style: {"--i": i}}; return o.pick && !gone ? h("button", {...c, type: "button", "aria-label": tr`Убрать ${mapName(m)}`, onclick: () => act("room/ban", {map: m})}, t) : h("div", c, t); })); }
