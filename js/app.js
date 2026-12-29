@@ -1,11 +1,11 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?9afd4f7b";
-import {st, api, act, onState, passed, login, info, store} from "./api.js?9afd4f7b";
-import {modeName, modeOf, need, forget} from "./data.js?9afd4f7b";
-import {settings} from "./nick.js?9afd4f7b";
-import "./card.js?9afd4f7b";
-import {tr, heard} from "./lang.js?9afd4f7b";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?9afd4f7b"), match: () => import("./match.js?9afd4f7b"), player: () => import("./player.js?9afd4f7b"), lists: () => import("./lists.js?9afd4f7b"), text: () => import("./text.js?9afd4f7b"), nick: () => import("./nick.js?9afd4f7b")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?be3dbdbc";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?be3dbdbc";
+import {modeName, modeOf, need, forget} from "./data.js?be3dbdbc";
+import {settings} from "./nick.js?be3dbdbc";
+import "./card.js?be3dbdbc";
+import {tr, heard} from "./lang.js?be3dbdbc";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?be3dbdbc"), match: () => import("./match.js?be3dbdbc"), player: () => import("./player.js?be3dbdbc"), lists: () => import("./lists.js?be3dbdbc"), text: () => import("./text.js?be3dbdbc"), nick: () => import("./nick.js?be3dbdbc")};
 const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
@@ -59,7 +59,7 @@ function lead() {
 
 // a match that has ended shows its results at once; who is on another page gets a line that leads there
 function ended() {
-  const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (S.last.phase !== "done" && S.last.phase !== "void") return false;
+  const S = st.S, r = S?.room; if (!S) return false; if (r) { was = r.phase === "live" ? r.id : was; over = null; return false; } if (was === null || S.last?.id !== was) return false; const id = was; was = null; if (!["done", "void", "bots"].includes(S.last.phase)) return false;
   if (path[0] === "room") { location.hash = "#/match/" + id; return true; } if (path[0] !== "match" || path[1] !== String(id)) over = path[0] === "play" ? null : id; return false;
 }
 

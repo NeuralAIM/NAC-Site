@@ -1,6 +1,6 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?9afd4f7b";
-import {tr} from "./lang.js?9afd4f7b";
+import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?be3dbdbc";
+import {tr} from "./lang.js?be3dbdbc";
 const sorts = new Map();      // table -> [column, direction]
 
 // cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
@@ -35,7 +35,7 @@ const TABS = {
 export const tabsOf = size => Object.entries(TABS).filter(([k]) => k !== "nades" && (size > 1 || k === "all" || k === "more" || k === "guns")).map(([k, [t]]) => [k, t]);
 // the players with their numbers: side 0 everything, 1 as T, 2 as CT
 export function players(l, o) {
-  const P = l.map(p => ({...p, x: o.side && p.n.side ? p.n.side[o.side - 1] : p.n})), cols = TABS[o.tab][1](o.size).filter(c => c && (!c.late || P.some(p => (c.f(p) ?? null) !== null))); if (o.tab !== "guns" && o.tab !== "nades") cols.unshift(rank, cheat(o.check, o.came));
+  const P = l.map(p => ({...p, x: o.side && p.n.side ? p.n.side[o.side - 1] : p.n})), cols = TABS[o.tab][1](o.size).filter(c => c && (!c.late || P.some(p => (c.f(p) ?? null) !== null))); if (o.tab !== "guns" && o.tab !== "nades") cols.unshift(...[rank, o.check ? cheat(o.check, o.came) : null].filter(Boolean));
   return table(cols, P, {key: o.key, tab: o.tab, sort: o.tab === "guns" ? -1 : o.tab === "nades" ? 0 : 2, again: o.again, cls: p => o.cls?.(p), who: p => who(p, o.me, p.id === o.best ? h("i.star", {title: tr("Лучший в матче"), role: "img", "aria-label": tr("Лучший в матче")}, "★") : null)});
 }
 // before and during a match: what is known about the players

@@ -1,6 +1,6 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?9afd4f7b";
-import {tr, en, LOCALE, plural} from "./lang.js?9afd4f7b";
+import {st} from "./api.js?be3dbdbc";
+import {tr, en, LOCALE, plural} from "./lang.js?be3dbdbc";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath", "text"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
@@ -45,7 +45,7 @@ const arc = (i, r = 17) => { const a = (-90 + 36 * i + 5) * Math.PI / 180, b = (
 export const LEVELS = [0, 700, 850, 950, 1050, 1150, 1275, 1425, 1600, 1800];
 export const levelOf = r => LEVELS.filter(x => r >= x).length;
 export const VOID = tr("не в счёт");      // a match from the time of the calibration, or a stopped one
-export const level = (p, c = "") => { const l = typeof p === "number" ? p : p.level, t = tr`Уровень ${l} из 10`; return h("span", {class: `lvl l${l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, l)); };
+export const level = (p, c = "") => { const l = typeof p === "number" ? p : p.level; if (!l) return null; const t = tr`Уровень ${l} из 10`; return h("span", {class: `lvl l${l} ${c}`, title: t, role: "img", "aria-label": t}, h("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"}, Array.from({length: 10}, (_, i) => h("path", {d: arc(i), class: i < l ? "on" : ""}))), h("b", {"aria-hidden": "true"}, l)); };
 
 // a picture for people who have none: the same person always gets the same one
 const TONES = [["#3a2a20", "#ff8a45"], ["#22303b", "#8fb7d9"], ["#2f2f33", "#d8d4cb"], ["#3b2d1b", "#f0b35a"], ["#23332f", "#86c5ae"], ["#33262b", "#e09a9a"], ["#2a2c3c", "#a9aee0"], ["#2c3324", "#b7c786"]];
