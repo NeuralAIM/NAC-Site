@@ -1,9 +1,9 @@
 // Who against whom: bars from the middle to both sides, the duels of two players, and every round with the places of the kills on the map.
-import {h, icon, ava, num, choice, clock, GUN} from "./ui.js?be3dbdbc";
-import {line, how, wing} from "./match.js?be3dbdbc";
-import {table, swing} from "./table.js?be3dbdbc";
-import {PLANS} from "./plans.js?be3dbdbc";
-import {tr} from "./lang.js?be3dbdbc";
+import {h, icon, ava, num, choice, clock, GUN} from "./ui.js?2f13bd93";
+import {line, how, wing} from "./match.js?2f13bd93";
+import {table, swing} from "./table.js?2f13bd93";
+import {PLANS} from "./plans.js?2f13bd93";
+import {tr} from "./lang.js?2f13bd93";
 
 // rows: [what, left, right, how it is written, less is better]
 export const duo = rows => h("div.duo", rows.filter(r => r && (r[1] ?? r[2] ?? null) !== null).map(([t, a, b, f, low]) => { const A = Math.max(0, a || 0), B = Math.max(0, b || 0), m = Math.max(A, B, 1e-9), w = a === b ? "" : a > b === !low ? "l" : "r", say = x => x === null || x === undefined ? "–" : f ? f(x) : x; return h("div", h("b", {class: w === "l" ? "on" : ""}, say(a)), h("small", tr(t)), h("b", {class: w === "r" ? "on" : ""}, say(b)), h("i", {style: {"--v": A / m}}), h("i", {style: {"--v": B / m}})); }));

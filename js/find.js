@@ -1,8 +1,8 @@
 // The search for a party: the parties that still look for people, and one's own among them.
-import {h, icon, ava, level, dialog, copy} from "./ui.js?be3dbdbc";
-import {st, act, store} from "./api.js?be3dbdbc";
-import {need, forget} from "./data.js?be3dbdbc";
-import {tr, heard} from "./lang.js?be3dbdbc";
+import {h, icon, ava, level, dialog, copy} from "./ui.js?2f13bd93";
+import {st, act, store} from "./api.js?2f13bd93";
+import {need, forget} from "./data.js?2f13bd93";
+import {tr, heard} from "./lang.js?2f13bd93";
 const EVERY = 5; let timer = 0;
 const range = ([a, b]) => a === 1 && b === 10 ? tr("Любой уровень") : a === b ? tr`Уровень ${a}` : tr`Уровень ${a}–${b}`;
 const heads = (who, size) => h("span.heads", {"aria-hidden": "true"}, who.map(p => ava(p)), Array.from({length: Math.max(0, size - who.length)}, () => h("i.seat0")));
