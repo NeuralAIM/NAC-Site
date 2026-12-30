@@ -1,13 +1,13 @@
 // Tables of players: the same look after a match, in the room of a match and in the lists. A click on a heading sorts.
-import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?75299351";
-import {tr} from "./lang.js?75299351";
+import {h, icon, ava, level, VOID, trust, num, sign, GUN} from "./ui.js?b9fafc6a";
+import {tr} from "./lang.js?b9fafc6a";
 const sorts = new Map();      // table -> [column, direction]
 
-// cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, first: heading, who: row => cell, cls: row => class}
+// cols: {s: heading, t: what it means, f: row => number, v: row => what is shown, c: class}. o: {key, again, look: class of the whole table, first: heading, who: row => cell, cls: row => class}
 export function table(cols, rows, o) {
   const [by, dir] = sorts.get(o.key) || [o.sort ?? -1, -1], C = cols[by]; if (C?.f) rows = [...rows].sort((a, b) => ((C.f(a) ?? -1e9) - (C.f(b) ?? -1e9)) * dir);
   const turn = i => () => { sorts.set(o.key, [i, i === by ? -dir : -1]); o.again(); };
-  return h("div.scroll", {"data-k": "tb" + o.key + (o.tab || ""), tabindex: -1}, h("table.tb", h("thead", h("tr", h("th.who", {scope: "col"}, tr(o.first || "Игрок")), cols.map((c, i) => h("th", {scope: "col", class: c.c, title: c.t && tr(c.t), "aria-sort": i === by ? (dir < 0 ? "descending" : "ascending") : null}, c.f && rows.length > 1 && o.again ? h("button", {type: "button", onclick: turn(i)}, tr(c.s)) : tr(c.s))))),
+  return h("div.scroll", {"data-k": "tb" + o.key + (o.tab || ""), class: o.look || "", tabindex: -1}, h("table.tb", h("thead", h("tr", h("th.who", {scope: "col"}, tr(o.first || "Игрок")), cols.map((c, i) => h("th", {scope: "col", class: c.c, title: c.t && tr(c.t), "aria-sort": i === by ? (dir < 0 ? "descending" : "ascending") : null}, c.f && rows.length > 1 && o.again ? h("button", {type: "button", onclick: turn(i)}, tr(c.s)) : tr(c.s))))),
     h("tbody", rows.map(r => h("tr", {"data-k": o.id?.(r) ?? r.id, class: o.cls?.(r)}, h("th.who", {scope: "row"}, o.who(r)), cols.map((c, i) => h("td", {class: [c.c, i === by ? "by" : ""].filter(Boolean).join(" ")}, c.v ? c.v(r) : c.f(r) ?? "–")))))));
 }
 export const five = l => l?.length ? h("span.five", {role: "img", "aria-label": tr`Последние матчи, новый справа: ${[...l].reverse().map(w => tr(w ? "победа" : "поражение")).join(", ")}`}, [...l].reverse().map(w => h("i", {class: w ? "w" : "l"}, tr(w ? "П" : "Л")))) : "–";

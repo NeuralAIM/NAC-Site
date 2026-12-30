@@ -1,11 +1,11 @@
 // The platform itself: the rail, the friends, the question "accept the match?" and the page in the middle.
-import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?75299351";
-import {st, api, act, onState, passed, login, info, store} from "./api.js?75299351";
-import {modeName, modeOf, need, forget} from "./data.js?75299351";
-import {settings} from "./nick.js?75299351";
-import "./card.js?75299351";
-import {tr, heard} from "./lang.js?75299351";
-const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?75299351"), match: () => import("./match.js?75299351"), player: () => import("./player.js?75299351"), lists: () => import("./lists.js?75299351"), text: () => import("./text.js?75299351"), nick: () => import("./nick.js?75299351")};
+import {h, kids, icon, mark, ava, level, choice, clock, copy, ring, empty, toast, sign, LEVELS} from "./ui.js?b9fafc6a";
+import {st, api, act, onState, passed, login, info, store} from "./api.js?b9fafc6a";
+import {modeName, modeOf, need, forget} from "./data.js?b9fafc6a";
+import {settings} from "./nick.js?b9fafc6a";
+import "./card.js?b9fafc6a";
+import {tr, heard} from "./lang.js?b9fafc6a";
+const PAGES = {play: "play", room: "play", match: "match", player: "player", me: "player", top: "lists", matches: "lists", rules: "text", start: "text", about: "play"}, LOADED = {}, LOAD = {play: () => import("./play.js?b9fafc6a"), match: () => import("./match.js?b9fafc6a"), player: () => import("./player.js?b9fafc6a"), lists: () => import("./lists.js?b9fafc6a"), text: () => import("./text.js?b9fafc6a"), nick: () => import("./nick.js?b9fafc6a")};
 const LINKS = [["play", "play", "Играть"], ["top", "top", "Рейтинг"], ["matches", "matches", "Матчи"], ["rules", "rules", "Правила"]];
 let led = null, over = null, was = null;      // the match he has been led to; the one that has just ended; the one that was on
 let root = null, path = ["play"], on = false, title = "", ticking = 0, asking = 0, drawer = false, found = null, word = "";
