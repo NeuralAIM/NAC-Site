@@ -1,7 +1,7 @@
 // The login: how the others see a player. Asked once, after the first login through Steam; changed later in the profile.
-import {h, icon, choice, dialog, many, toast} from "./ui.js?b9fafc6a";
-import {st, api, poll, logout} from "./api.js?b9fafc6a";
-import {tr, heard, en} from "./lang.js?b9fafc6a";
+import {h, icon, choice, dialog, many, toast} from "./ui.js?e8570322";
+import {st, api, poll, logout} from "./api.js?e8570322";
+import {tr, heard, en} from "./lang.js?e8570322";
 const HINT = tr("От 3 до 16 символов: буквы, цифры, _ - .");
 function form(d, done, ...more) {      // d: the answer of api/login
   let timer, last = 0; const note = h("p.note", {id: "nick-note", role: "status"}, HINT), say = (t, c = "") => { note.textContent = t; note.className = "note " + c; go.disabled = c === "bad"; }, value = () => input.value.trim().normalize("NFC");

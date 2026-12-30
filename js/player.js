@@ -1,10 +1,10 @@
 // A player: how strong he is, how it has changed, where and with what he plays best, and every match.
-import {h, kids, icon, ava, trust, level, levelOf, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?b9fafc6a";
-import {table, mark, swing} from "./table.js?b9fafc6a";
-import {st, act, login} from "./api.js?b9fafc6a";
-import {need, forget, modeName, modes} from "./data.js?b9fafc6a";
-import {report} from "./match.js?b9fafc6a";
-import {tr, heard, low, high, LOCALE} from "./lang.js?b9fafc6a";
+import {h, kids, icon, ava, trust, level, levelOf, VOID, seasonName, choice, mapName, pic, sign, num, pct, empty, when, GUN, many, LEVELS} from "./ui.js?e8570322";
+import {table, mark, swing} from "./table.js?e8570322";
+import {st, act, login} from "./api.js?e8570322";
+import {need, forget, modeName, modes} from "./data.js?e8570322";
+import {report} from "./match.js?e8570322";
+import {tr, heard, low, high, LOCALE} from "./lang.js?e8570322";
 let who = "", mode = "", map = "", more = 20, soon = 0;
 
 export function view(path, again) {
@@ -53,5 +53,5 @@ function graph(G, solo) {
   e.onpointermove = move; e.onpointerdown = move; e.onclick = q => { if (matchMedia("(hover: hover)").matches && now >= 0 && G[now].id) location.hash = "#/match/" + G[now].id; }; e.onpointerleave = () => { now = -1; for (const [k, v] of Object.entries(at(n))) pt.style.setProperty(k, v); tip.classList.remove("on"); hair.classList.remove("on"); }; return e;
 }
 const COLS = [{s: "Счёт", c: "sco", v: g => h("span", {class: g.phase === "void" ? "" : g.win ? "w" : "l", role: "img", "aria-label": `${tr(g.phase === "void" ? "Отменён" : g.win ? "Победа" : "Поражение")} ${g.score.join(":")}`}, score(g))}, {s: "Рейтинг|матча", t: "Оценка игры в этом матче, 1,12 это средняя", c: "mk", v: g => mark(g.n)}, {s: "Влияние", t: "Насколько он в среднем за раунд менял шанс команды его выиграть", late: true, f: g => g.n?.swing, v: g => swing(g.n?.swing)}, {s: "У", t: "Убийства", c: "kl", v: g => g.n?.k ?? "–"}, {s: "С", t: "Смерти", c: "dt", v: g => g.n?.d ?? "–"}, {s: "А", t: "Помощь в убийстве", v: g => g.n?.a ?? "–"}, {s: "У/С", t: "Убийства на смерть", v: g => g.n ? num(g.n.k / Math.max(1, g.n.d)) : "–"}, {s: "СУ/Р", t: "Средний урон за раунд", v: g => g.n?.adr ?? "–"}, {s: "ХШ %", t: "Доля убийств в голову", v: g => g.n ? g.n.hs + "%" : "–"},
-  {s: "Очки", t: "Рейтинг после матча и изменение", c: "pts", v: g => g.phase === "void" || g.phase === "bots" ? h("small.dim", VOID) : h("span", g.void ? h("small.dim", VOID) : [h("b", g.rating), h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : "")}, sign(g.delta))], g.back ? h("small.delta." + (g.back > 0 ? "up" : "down"), {title: tr("Поправка за матч с читером")}, sign(g.back)) : null)}, {s: "Когда", c: "dim wn", v: g => when(g.t)}, {s: "", c: "bd", v: g => g.phase === "void" ? h("span.badge.bad", {title: tr("Матч остановлен из-за читера")}, tr("отменён")) : g.phase === "bots" ? h("span.badge.bots", tr("без рейтинга")) : g.cheater ? h("span.badge.bad", tr("был читер")) : g.marked ? h("span.badge.sus", {title: tr("Кого-то в этом матче нейросеть считает игроком с читом. Она может ошибаться")}, tr("с читером")) : h("span")}];
+  {s: "Очки", t: "Рейтинг после матча и изменение", c: "pts", v: g => g.phase === "void" || g.phase === "bots" ? h("small.dim", VOID) : h("span", g.void ? h("small.dim", VOID) : [h("b", g.rating), h("span", {class: "delta " + (g.delta > 0 ? "up" : g.delta < 0 ? "down" : "")}, sign(g.delta))], g.back ? h("small.delta." + (g.back > 0 ? "up" : "down"), {title: tr("Поправка за матч с читером")}, sign(g.back)) : null)}, {s: "Когда", c: "dim wn", v: g => when(g.t)}, {s: "", c: "bd", v: g => g.phase === "void" ? h("span.badge.bad", {title: tr("Матч остановлен из-за читера")}, tr("отменён")) : g.cheater ? h("span.badge.bad", tr("был читер")) : g.marked ? h("span.badge.sus", {title: tr("Кого-то в этом матче нейросеть считает игроком с читом. Она может ошибаться")}, tr("с читером")) : g.phase === "bots" ? h("span.badge.bots", tr("без рейтинга")) : h("span")}];
 const list = (l, solo, bot) => table(COLS.filter(c => !(solo && c.s === "А") && !(bot && (c.c === "pts" || c.s === "")) && (!c.late || l.some(g => (c.f(g) ?? null) !== null))).map(({f, ...c}) => c), l, {key: "games", look: "cards mine", first: "Карта", cls: () => "open", who: g => h("a.mp", {href: "#/match/" + g.id}, pic(g.map), h("b", mapName(g.map)))});

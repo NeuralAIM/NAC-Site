@@ -1,20 +1,25 @@
 // One match. Two teams face each other everywhere: his own (or the first) is always on the left and has colour a, the other one is on the right and has colour b. The recording is only for those who were in it.
-import {h, icon, ava, trust, level, levelOf, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?b9fafc6a";
-import {st, api, login} from "./api.js?b9fafc6a";
-import {need, forget, modeName, modes, modeOf} from "./data.js?b9fafc6a";
-import {players, lately, tabsOf, mark, change} from "./table.js?b9fafc6a";
-import {duels, rounds, duo, sum} from "./fights.js?b9fafc6a";
-import {tr, heard} from "./lang.js?b9fafc6a";
+import {h, icon, reading, readFor, ava, trust, level, levelOf, VOID, choice, mapName, pic, sign, num, empty, when, dialog, toast, many} from "./ui.js?e8570322";
+import {st, api, login} from "./api.js?e8570322";
+import {need, forget, modeName, modes, modeOf} from "./data.js?e8570322";
+import {players, lately, tabsOf, mark, change} from "./table.js?e8570322";
+import {duels, rounds, duo, sum} from "./fights.js?e8570322";
+import {tr, heard} from "./lang.js?e8570322";
 let tab = "over", sub = "all", by = "team", side = 0, at = "", soon = 0, waited = "";      // waited: the match whose percentages were not there yet when he looked at it
 const HOW = {1: ["bomb", "бомба взорвалась"], 7: ["kit", "бомбу обезвредили"], 8: ["skull", "все соперники убиты"], 9: ["skull", "все соперники убиты"], 12: ["time", "вышло время"]};
 export const how = r => HOW[r[2]] || HOW[8];
 
 export function view(path, again) {
-  const id = path[1]; if (at !== path[1]) { at = path[1]; tab = "over"; sub = "all"; side = 0; rounds.at = null; duels.pair = null; duels.what = 0; } if (!id) return ["Матч", empty("Такого матча нет")]; const c = need("match/" + id, again, 1e9), m = c.d; const fresh = m?.phase === "live" ? 4 : m?.check === "wait" ? 8 : m?.check === "none" && Date.now() / 1000 - m.ended < 6 * 3600 ? 60 : 0; if (m?.check === "wait") waited = path[1]; clearTimeout(soon); if (fresh) { need("match/" + id, again, fresh); soon = setTimeout(again, fresh * 1000 + 300); }      // the match goes on, or the network has not read its recording yet
-  if (!m) return ["Матч", c.e ? empty("Матч не открылся", c.e.message, h("a.btn", {href: "#/matches"}, tr("Матчи"))) : h("div.wait")]; const live = m.phase === "live", bots = m.bots || m.phase === "bots"; if (bots) { m.check = null; for (const p of m.teams.flat()) { p.void = true; p.rating = null; } } const size = Math.max(...m.teams.map(t => t.length)), me = st.S?.me.id, mine = m.teams.findIndex(t => t.some(p => p.id === me)), all = m.teams.flat(), full = !live && all.every(p => p.n), left = mine === 1 ? 1 : 0, T = [left, 1 - left];
+  const id = path[1]; if (at !== path[1]) { at = path[1]; tab = "over"; sub = "all"; side = 0; rounds.at = null; duels.pair = null; duels.what = 0; } if (!id) return ["Матч", empty("Такого матча нет")]; const c = need("match/" + id, again, 1e9), m = c.d; const fresh = m?.phase === "live" ? 4 : m?.check === "wait" ? readFor(id) < 60 ? 2 : 8 : m?.check === "none" && Date.now() / 1000 - m.ended < 6 * 3600 ? 60 : 0; if (m?.check === "wait") waited = path[1]; clearTimeout(soon); if (fresh) { need("match/" + id, again, fresh); soon = setTimeout(again, fresh * 1000 + 300); }      // the match goes on, or the network has not read its recording yet
+  if (!m) return ["Матч", c.e ? empty("Матч не открылся", c.e.message, h("a.btn", {href: "#/matches"}, tr("Матчи"))) : h("div.wait")]; const live = m.phase === "live", bots = m.bots || m.phase === "bots"; if (bots) { for (const p of m.teams.flat()) { p.void = true; p.rating = null; } } const size = Math.max(...m.teams.map(t => t.length)), me = st.S?.me.id, mine = m.teams.findIndex(t => t.some(p => p.id === me)), all = m.teams.flat(), full = !live && all.every(p => p.n), left = mine === 1 ? 1 : 0, T = [left, 1 - left];
   const name = i => size === 1 ? m.teams[i][0]?.name : i === mine ? tr("Ваша команда") : mine >= 0 ? tr("Соперники") : tr`Команда ${head(m, i)?.name}`, o = {m, T, name, size, me, again, mine, full, live};
-  return [`${mapName(m.map)} ${m.score.join(":")}`, h("div.match", {"data-k": "m" + id, class: "s" + size + (m.rounds?.length ? " " + wing(m.rounds[0], T) : "")}, cover(o, id), full ? body(o) : [boards(m, T, name, size, i => lately(i === null ? T.flatMap(j => m.teams[j]) : m.teams[i], {key: "live" + i, again, me, size, cap: m.cap, live: live ? m.live?.players || {} : null, away: live ? m.live?.away : null, check: live ? null : m.check, came: waited === path[1], cls: p => tint(m, T, p)})), m.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", tr("Раунды")), line(m, T, name)) : null],
-    live || bots || m.check === "done" ? null : h("p.opinion", {"data-k": "opinion", role: "status"}, m.check === "wait" ? h("span.thinking", tr("Анализируем матч"), h("i")) : tr("Не удалось проанализировать")))];
+  return [`${mapName(m.map)} ${m.score.join(":")}`, h("div.match", {"data-k": "m" + id, class: "s" + size + (m.rounds?.length ? " " + wing(m.rounds[0], T) : "")}, cover(o, id), read(m, id), full ? body(o) : [boards(m, T, name, size, i => lately(i === null ? T.flatMap(j => m.teams[j]) : m.teams[i], {key: "live" + i, again, me, size, cap: m.cap, live: live ? m.live?.players || {} : null, away: live ? m.live?.away : null, check: live ? null : m.check, came: waited === path[1], cls: p => tint(m, T, p)})), m.rounds?.length ? h("section.how", {"data-k": "how"}, h("h2", tr("Раунды")), line(m, T, name)) : null],
+    live || m.check !== "none" ? null : h("p.opinion", {"data-k": "opinion", role: "status"}, tr("Не удалось проанализировать")))];
+}
+// under the score: the network is reading the recording, and in the same place what it has found, if he has waited for it
+function read(m, id) {
+  if (m.check === "wait") return h("p.read", {"data-k": "read", role: "status"}, reading(id, m.wait?.ago ?? 0, m.wait?.all ?? 13)); if (m.check !== "done" || waited !== id) return null;
+  const all = m.teams.flat(), bad = all.filter(p => p.marked); return h("p.read", {"data-k": "read", role: "status", class: bad.length ? "on" : ""}, h("span.reading.ready", h("b", tr("Анализ готов")), h("i", {style: {"--v": 1}}), h("small", bad.length ? tr`С читом: ${bad.map(p => p.name).join(", ")}` : all.some(p => typeof p.pct === "number") ? tr("Читеров не найдено") : tr("Мало данных для оценки"))));
 }
 const won = (m, i) => m.won === i + 1 ? "w" : m.won ? "l" : "", head = (m, i) => m.teams[i].find(p => p.id === m.cap?.[i]) || m.teams[i][0], tint = (m, T, p) => m.teams[T[0]].some(q => q.id === p.id) ? "a" : "b";
 const mean = l => l.some(p => typeof p.rating !== "number") ? null : Math.round(l.reduce((a, p) => a + p.rating, 0) / l.length);

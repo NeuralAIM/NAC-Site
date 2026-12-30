@@ -1,9 +1,9 @@
 // The rating of everybody, and the matches of whoever is signed in; an admin can look at those of everybody.
-import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?b9fafc6a";
-import {table, who, rank, mark} from "./table.js?b9fafc6a";
-import {st, login} from "./api.js?b9fafc6a";
-import {tr} from "./lang.js?b9fafc6a";
-import {need, modesOn, modeName} from "./data.js?b9fafc6a";
+import {h, icon, choice, mapName, pic, empty, when, many, seasonName} from "./ui.js?e8570322";
+import {table, who, rank, mark} from "./table.js?e8570322";
+import {st, login} from "./api.js?e8570322";
+import {tr} from "./lang.js?e8570322";
+import {need, modesOn, modeName} from "./data.js?e8570322";
 let mode = {top: "", matches: ""}, page = {top: 1, matches: 1}, season = 0, about = {}, every = false, boss = false;      // season: a finished one that was chosen, 0 = this one; about: mode -> what is known of its seasons
 const pages = (k, d, again) => { const n = Math.ceil(d.total / d.size); return n > 1 ? h("div.pages", {"data-k": "pages"}, h("button.btn.sq", {type: "button", "aria-label": tr("Назад"), disabled: page[k] < 2, onclick: () => { page[k]--; again(); scrollTo(0, 0); }}, icon("left")), h("span", tr`${page[k]} из ${n}`), h("button.btn.sq", {type: "button", "aria-label": tr("Дальше"), disabled: page[k] >= n, onclick: () => { page[k]++; again(); scrollTo(0, 0); }}, icon("right"))) : null; };
 export function view([name], again) {
@@ -24,5 +24,5 @@ function best(d, again) {
 const side = (l, m, i) => h("span", {class: "sd " + (m.won === i + 1 ? "w" : ""), title: l.join(", ")}, l[0] || "", l.length > 1 ? h("small", tr` и ещё ${l.length - 1}`) : null);
 function played(d, names) {
   if (!d.matches.length) return [empty("Матчей пока нет")];
-  return [table([names ? {s: "Режим", c: "md", v: m => modeName(m.mode)} : null, {s: "Команда 1", c: "t1", v: m => side(m.names?.[0] || [], m, 0)}, {s: "Счёт", c: "sco", v: m => h("span", h("b", {class: m.won === 1 ? "w" : ""}, m.score[0]), " : ", h("b", {class: m.won === 2 ? "w" : ""}, m.score[1]))}, {s: "Команда 2", c: "t2", v: m => side(m.names?.[1] || [], m, 1)}, d.matches.some(m => m.mine) ? {s: "Мой рейтинг", t: "Ваша оценка в этом матче, 1,12 это средняя", c: "mk", v: m => mark(m.mine)} : null, {s: "Когда", c: "dim wn", v: m => when(m.t)}, {s: "", c: "bd", v: m => m.phase === "void" ? h("span.badge.bad", {title: tr("Матч остановлен из-за читера")}, tr("отменён")) : m.phase === "bots" ? h("span.badge.bots", tr("без рейтинга")) : m.cheater ? h("span.badge.bad", tr("был читер")) : m.marked ? h("span.badge.sus", {title: tr("Так считает нейросеть, она может ошибаться")}, tr("с читером")) : h("span")}].filter(Boolean), d.matches, {key: "matches", look: "cards", first: "Карта", cls: () => "open", who: m => h("a.mp", {href: "#/match/" + m.id}, pic(m.map), h("b", mapName(m.map), names ? h("small.mob", modeName(m.mode)) : null))})];
+  return [table([names ? {s: "Режим", c: "md", v: m => modeName(m.mode)} : null, {s: "Команда 1", c: "t1", v: m => side(m.names?.[0] || [], m, 0)}, {s: "Счёт", c: "sco", v: m => h("span", h("b", {class: m.won === 1 ? "w" : ""}, m.score[0]), " : ", h("b", {class: m.won === 2 ? "w" : ""}, m.score[1]))}, {s: "Команда 2", c: "t2", v: m => side(m.names?.[1] || [], m, 1)}, d.matches.some(m => m.mine) ? {s: "Мой рейтинг", t: "Ваша оценка в этом матче, 1,12 это средняя", c: "mk", v: m => mark(m.mine)} : null, {s: "Когда", c: "dim wn", v: m => when(m.t)}, {s: "", c: "bd", v: m => m.phase === "void" ? h("span.badge.bad", {title: tr("Матч остановлен из-за читера")}, tr("отменён")) : m.cheater ? h("span.badge.bad", tr("был читер")) : m.marked ? h("span.badge.sus", {title: tr("Так считает нейросеть, она может ошибаться")}, tr("с читером")) : m.phase === "bots" ? h("span.badge.bots", tr("без рейтинга")) : h("span")}].filter(Boolean), d.matches, {key: "matches", look: "cards", first: "Карта", cls: () => "open", who: m => h("a.mp", {href: "#/match/" + m.id}, pic(m.map), h("b", mapName(m.map), names ? h("small.mob", modeName(m.mode)) : null))})];
 }

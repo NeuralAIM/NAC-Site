@@ -1,6 +1,6 @@
 // Small pieces every page is built of. Text from the server only ever becomes a text node.
-import {st} from "./api.js?b9fafc6a";
-import {tr, en, LOCALE, plural} from "./lang.js?b9fafc6a";
+import {st} from "./api.js?e8570322";
+import {tr, en, LOCALE, plural} from "./lang.js?e8570322";
 const SVG = "http://www.w3.org/2000/svg", SVGS = new Set(["svg", "path", "circle", "line", "polyline", "rect", "g", "defs", "linearGradient", "stop", "clipPath", "text"]);
 // h("div.card#a", {onclick, style: {"--x": 1}, title}, ...children); nothing for null and false
 export function h(sel, a, ...c) {
@@ -74,6 +74,13 @@ export const seasonName = s => ["Январь", "Февраль", "Март", "�
 let bye; export function toast(t, bad) { let e = document.getElementById("toast"); if (!e) { e = h("div#toast", {role: "status", popover: "manual"}); document.body.append(e); } kids(e, [icon(bad ? "x" : "check"), h("span", tr(t))]); e.className = bad ? "bad" : ""; try { if (e.matches(":popover-open")) e.hidePopover(); e.showPopover(); } catch { } clearTimeout(bye); bye = setTimeout(() => { try { e.hidePopover(); } catch { } }, 5000); }
 export const copy = async (t, said = "Скопировано") => { try { await navigator.clipboard.writeText(t); toast(said); } catch { toast("Браузер не дал скопировать. Выделите текст и нажмите Ctrl+C", true); } };
 export function dialog(cls, label, make) { const d = h("dialog", {class: cls, "aria-label": tr(label)}); d.append(...[make(() => d.close())].flat()); d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d) d.close(); }; document.body.append(d); d.showModal(); return d; }
+// The network reads the recording of a match: how far it is, by how long the last matches have taken. The bar goes on only forward and is full only when the answer is there; when it takes longer than usual it says so instead of counting
+const READS = new Map(), reads = (t, all) => { const x = (performance.now() - t) / 1000, left = Math.ceil(all - x), v = x < all ? .9 * x / all : 1 - .1 * Math.exp((all - x) / 12); return {v: Math.max(0, v).toFixed(3), text: left > 0 ? tr`Результат примерно через ${left} с` : tr("Почти готово")}; };
+export const readFor = id => READS.has(String(id)) ? (performance.now() - READS.get(String(id)).t) / 1000 : 0;
+export function reading(id, ago, all) {
+  id = String(id); if (!READS.has(id)) READS.set(id, {t: performance.now() - ago * 1000, all}); const r = READS.get(id), n = reads(r.t, r.all); return h("span.reading", {"data-read": id}, h("b", tr("Нейросеть анализирует матч")), h("i", {style: {"--v": n.v}}), h("small", n.text));
+}
+setInterval(() => { for (const e of document.querySelectorAll("[data-read]")) { const r = READS.get(e.dataset.read), i = e.querySelector("i"), s = e.querySelector("small"); if (!r || !i || !s) continue; const n = reads(r.t, r.all); i.style.setProperty("--v", n.v); if (s.textContent !== n.text) s.textContent = n.text; } }, 250);
 // a switch between two or three words, arrows work. Like toast, empty and table it looks up plain words itself
 export const choice = (label, list, now, pick, c = "") => h("div", {class: "choice " + c, role: "radiogroup", "aria-label": tr(label), onkeydown: e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!k) return; e.preventDefault(); const b = [...e.currentTarget.children], i = (b.indexOf(document.activeElement) + k + b.length) % b.length; b[i].focus(); b[i].click(); }}, list.map(([v, t]) => h("button", {type: "button", role: "radio", "aria-checked": String(v === now), tabindex: v === now ? 0 : -1, onclick: () => pick(v)}, typeof t === "string" ? tr(t) : t)));
 export const ring = (part, inner, c = "") => h("div", {class: "ring " + c}, h("svg", {viewBox: "0 0 120 120", "aria-hidden": "true"}, h("circle", {cx: 60, cy: 60, r: 54}), h("circle", {class: "go", cx: 60, cy: 60, r: 54, pathLength: 100, style: {"stroke-dashoffset": 100 - 100 * Math.max(0, Math.min(1, part))}})), inner);

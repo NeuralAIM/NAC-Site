@@ -1,13 +1,13 @@
 // Playing: the choice of the mode, the party, one big button; then the choice of the map, the server and the running match in the same place.
-import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when} from "./ui.js?b9fafc6a";
-import {st, api, act, login, passed, store} from "./api.js?b9fafc6a";
-import {friends, since, left} from "./app.js?b9fafc6a";
-import {modes, modesOn, modeOf, modeName} from "./data.js?b9fafc6a";
-import {line, teamHead, report} from "./match.js?b9fafc6a";
-import {lately} from "./table.js?b9fafc6a";
-import {talk} from "./chat.js?b9fafc6a";
-import {find} from "./find.js?b9fafc6a";
-import {tr, heard, plural, low, high} from "./lang.js?b9fafc6a";
+import {h, icon, ava, trust, level, choice, clock, copy, toast, mapName, pic, empty, many, when, reading} from "./ui.js?e8570322";
+import {st, api, act, login, passed, store} from "./api.js?e8570322";
+import {friends, since, left} from "./app.js?e8570322";
+import {modes, modesOn, modeOf, modeName} from "./data.js?e8570322";
+import {line, teamHead, report} from "./match.js?e8570322";
+import {lately} from "./table.js?e8570322";
+import {talk} from "./chat.js?e8570322";
+import {find} from "./find.js?e8570322";
+import {tr, heard, plural, low, high} from "./lang.js?e8570322";
 let mode = store.get("nac_mode"), told = "";
 export const must = () => st.S?.client?.must ?? st.info?.must, program = (sys = "") => sys ? "get/NAC.Client-" + sys : /^https?:\/\//.test(st.info?.client || "") ? st.info.client : "get/NAC.Client.exe", lacks = () => { const c = st.S?.client; return !!(c?.must && c.link && !c.on); }, aged = () => !!st.S?.client?.old, renew = () => act("program/update", {}, "Окно обновления открылось на вашем компьютере");      // nobody plays without the program for now; where to get it; his does not work
 // the old program has gone and the new one is not back yet: some seconds in which he has nothing to do
@@ -50,7 +50,7 @@ function notes(S, P, why, chief) {
   if (P.note) o.push(["undo", heard(P.note)]); if (P.who.length > 1 && chief) o.push(["friends", many(P.who.length, "человек", "человека", "человек") + " " + tr("в группе"), h("button.btn.min", {type: "button", onclick: () => act("party/leave")}, tr("Выйти из группы"))]);
   return o.length ? h("ul.notes", {"data-k": "notes", role: "status"}, o.map(([i, t, b]) => h("li", icon(i), h("span", t), b))) : h("div", {"data-k": "nonotes", hidden: true});
 }
-const last = S => S.last ? h("a.last", {"data-k": "last", href: over(S) || S.last.phase === "void" ? "#/match/" + S.last.id : null}, icon(over(S) ? "flag" : "undo"), h("span", h("b", tr(over(S) ? "Матч окончен" : "Матч отменён")), !over(S) && S.last.note && !/перезапуск/.test(S.last.note) ? h("small", heard(S.last.note)) : null), over(S) || S.last.phase === "void" ? icon("right") : null) : null, over = S => S.last.phase === "done" || S.last.phase === "bots";
+const last = S => S.last ? h("a.last", {"data-k": "last", href: over(S) || S.last.phase === "void" ? "#/match/" + S.last.id : null}, icon(over(S) ? "flag" : "undo"), h("span", h("b", tr(over(S) ? "Матч окончен" : "Матч отменён")), !over(S) && S.last.note && !/перезапуск/.test(S.last.note) ? h("small", heard(S.last.note)) : null, S.last.wait ? reading(S.last.id, S.last.ago + passed(), S.last.wait) : null), over(S) || S.last.phase === "void" ? icon("right") : null) : null, over = S => S.last.phase === "done" || S.last.phase === "bots";
 const running = () => { const l = (st.info?.live || []).slice(0, 4); return l.length ? h("section.nowon", {"data-k": "live"}, h("h2", tr("Идут сейчас")), l.map(m => h("a", {href: "#/match/" + m.id}, pic(m.map), h("span", h("b", mapName(m.map)), modes().length > 1 && m.mode ? h("small", modeName(m.mode)) : null), h("b.sc", m.score.join(":"))))) : null; };
 const me = (S, M) => { const m = S.me.modes?.[M.id] || S.me; return h("section.meline", {"data-k": "me"}, h("a", {href: "#/me"}, level(m, "big"), h("span", h("b.big", m.rating), h("small", many(m.games, "матч", "матча", "матчей") + (m.games ? tr`, побед ${Math.round(100 * m.wins / m.games)}%` : ""))), S.five?.length ? h("span.five", {role: "img", "aria-label": tr("Последние матчи")}, [...S.five].reverse().map(w => h("i", {class: w ? "w" : "l"}))) : null)); };
 
